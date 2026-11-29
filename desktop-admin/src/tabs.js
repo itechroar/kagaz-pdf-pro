@@ -4,7 +4,8 @@
 const TABS = [
   { id: 'dashboard', label: 'Dashboard', path: '/admin-dashboard.html' },
   { id: 'users', label: 'Users', path: '/admin-users.html' },
-  { id: 'tools', label: 'Tools', path: '/admin-features.html' },
+  { id: 'tools', label: 'Tool switches', path: '/admin-features.html' },
+  { id: 'catalogue', label: 'All tools', path: '/tools.html' },
   { id: 'audit', label: 'Audit log', path: '/admin-audit.html' },
   { id: 'developer', label: 'Developer', path: '/developer.html' },
   { id: 'app', label: 'User app', path: '/' },

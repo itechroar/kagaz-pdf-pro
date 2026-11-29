@@ -1,4 +1,4 @@
-(function () {
+window.KAGAZ_TOOLS = (function () {
   // s: a = own tool in the app, c = done with the Convert tool, p = not built yet.
   var A = 'a', C = 'c', P = 'p';
   var NOT_TO = ['Publisher', 'HEIC', 'PUB', 'UDF', 'OFD', 'PS'];
@@ -17,25 +17,12 @@
     ['Convert images', [['Compress images', P], ['HEIC to JPG', P], ['HEIC to PNG', P], ['WebP to JPG', P], ['WebP to PNG', P], ['SVG to JPG', P], ['SVG to PNG', P]]],
     ['Desktop', [['PDF creator (virtual printer)', P], ['PDF printer', P], ['PDF reader', A, 'Read / View PDF']]]
   ];
-  var LABEL = {a: 'Available', c: 'Via Convert', p: 'Not yet'};
-  var root = document.getElementById('cats'), q = document.getElementById('q'), count = document.getElementById('count');
-  function render() {
-    var term = q.value.trim().toLowerCase(), shown = 0;
-    root.textContent = '';
-    CATS.forEach(function (cat) {
-      var items = cat[1].filter(function (it) { return !term || (it[0] + ' ' + (it[2] || '') + ' ' + cat[0]).toLowerCase().indexOf(term) !== -1; });
-      if (!items.length) { return; }
-      var sec = document.createElement('section'), h = document.createElement('h2'), ul = document.createElement('ul');
-      h.textContent = cat[0]; ul.className = 'tools';
-      items.forEach(function (it) {
-        var li = document.createElement('li'), name = document.createElement('span'), tag = document.createElement('em');
-        name.textContent = it[0] + (it[2] ? ' (' + it[2] + ')' : '');
-        tag.textContent = LABEL[it[1]]; tag.className = 's-' + it[1];
-        li.appendChild(name); li.appendChild(tag); ul.appendChild(li); shown++;
-      });
-      sec.appendChild(h); sec.appendChild(ul); root.appendChild(sec);
+  var ROUTES = {"Merge PDF": "merge", "Split PDF": "split", "Compress PDF": "compress", "Compress to size (KB / MB)": "compress-to-size", "Edit PDF": "pdf-text-editor", "Sign PDF": "sign", "Annotate PDF": "annotate", "Fill out PDF": "form-fill", "Make PDF fillable": "auto-form-detection", "Add watermark": "watermark", "Add page numbers": "add-page-numbers", "PDF overlay": "overlay-pdfs", "Crop PDF": "crop", "Change PDF page size": "scale-pages", "Change PDF document information": "change-metadata", "PDF info": "get-pdf-info", "Assemble PDF": "multi-tool", "Rearrange PDF pages": "reorganize-pages", "Remove PDF pages": "remove-pages", "Extract PDF images": "extract-images", "Rotate PDF pages": "rotate", "Pages per sheet": "page-layout", "Create booklet": "booklet-imposition", "Bookmark PDF": "edit-table-of-contents", "Copy from PDF": "extract-pages", "PDF to greyscale": "compress", "Invert PDF colors": "replace-color", "Web optimize PDF": "compress", "PDF OCR": "ocr", "Repair PDF": "repair", "Flatten PDF": "flatten", "Protect PDF": "add-password", "Unlock PDF": "remove-password", "Redact PDF": "redact", "Remove PDF metadata": "sanitize", "View as PDF": "read", "Compare PDFs": "compare", "Search in PDFs": "read", "Check PDF accessibility": "check-accessibility", "Verify PDF signatures": "validate-signature", "Create PDF form": "form-fill", "PDF reader": "read"};
+  CATS.forEach(function (cat) {
+    cat[1].forEach(function (it) {
+      if (it[1] === 'a') { it[3] = ROUTES[it[0]] || null; }
+      if (it[1] === 'c') { it[3] = 'convert'; }
     });
-    count.textContent = shown + ' tools' + (term ? ' match' : '');
-  }
-  q.addEventListener('input', render); render();
+  });
+  return CATS;
 })();

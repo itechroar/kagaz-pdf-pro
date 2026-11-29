@@ -2,7 +2,7 @@ name: website
 on:
   push:
     branches: [main]
-    paths: ['website/**']
+    paths: ['website/**', 'app/auth/src/main/resources/static/kagaz-auth/tools-*.js']
   workflow_dispatch:
 
 permissions:
@@ -18,6 +18,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Share the tool catalogue with the app
+        run: cp app/auth/src/main/resources/static/kagaz-auth/tools-data.js app/auth/src/main/resources/static/kagaz-auth/tools-page.js website/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
