@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utilities · Kagaz PDF</title><link rel="stylesheet" href="/kagaz-auth/auth.css"></head>
+<body><main class="wide">
+<nav class="topnav"><b>Kagaz PDF</b><a href="/">PDF tools</a><a href="/tools.html">All tools</a><a class="on" href="/utilities.html">Utilities</a><a href="/profile.html">My profile</a><span class="sp"></span><a id="adm" href="/admin-dashboard.html" hidden>Admin console</a></nav>
+<div class="card"><h1>QR code</h1>
+<label for="qt">Text or link</label><input id="qt" value="https://example.com">
+<label for="qc">Error correction</label><select id="qc"><option value="L">Low</option><option value="M" selected>Medium</option><option value="Q">Quartile</option><option value="H">High</option></select>
+<button id="qpdf" type="button">Download as PDF</button> <button id="qpng" type="button" class="sec">Download PNG</button>
+<div id="qprev" class="hint"></div><div class="err" id="qmsg" role="alert"></div></div>
+<div class="card"><h1>Generate password</h1>
+<label for="pl">Length: <span id="plv">20</span></label><input id="pl" type="range" min="8" max="64" value="20">
+<label><input id="pu" type="checkbox" checked> Upper case</label> <label><input id="pn" type="checkbox" checked> Numbers</label> <label><input id="ps" type="checkbox" checked> Symbols</label>
+<input id="pout" readonly aria-label="Generated password"> <button id="pgen" type="button">Generate</button> <button id="pcopy" type="button" class="sec">Copy</button>
+<p class="hint">Made in your browser with the system random generator; it is never sent anywhere.</p></div>
+<div class="card"><h1>Webpage to PDF</h1>
+<label for="wu">Page address</label><input id="wu" type="url" placeholder="https://example.com/article">
+<button id="wgo" type="button">Convert to PDF</button><div class="err" id="wmsg" role="alert"></div>
+<p class="hint">The server fetches the page, so it must be able to reach it. Pages that need you to sign in cannot be converted.</p></div>
+</main>
+<script src="/kagaz-auth/session.js"></script><script src="/kagaz-auth/qrcode-generator.js"></script><script src="/kagaz-auth/utilities.js"></script><script src="/kagaz-auth/toolsnav.js"></script></body></html>
