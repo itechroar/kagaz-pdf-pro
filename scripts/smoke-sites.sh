@@ -14,7 +14,6 @@ json() { python3 -c "import sys,json; d=json.load(sys.stdin); print(eval(sys.arg
 [ "$(code $U/login.html)" = 200 ] || fail "user site sign-in page"
 [ "$(code $A/login.html)" = 200 ] || fail "admin site sign-in page"
 [ "$(code $U/register.html)" = 200 ] || fail "user site registration page"
-[ "$(code $U/admin-user.html)" = 404 ] || fail "user site must hide the admin profile page"
 
 loc=$(curl -s -H 'Accept: text/html' -o /dev/null -w '%{http_code} %{redirect_url}' $U/)
 case "$loc" in 302*login.html*) ;; *) fail "unauthenticated visit must redirect to sign-in, got: $loc";; esac
@@ -25,6 +24,7 @@ case "$loc" in 302*login.html*) ;; *) fail "unauthenticated visit must redirect 
 curl -s -c $TMP/admin -H 'Content-Type: application/json' -d "{\"username\":\"admin\",\"password\":\"$PW\"}" $A/api/v1/auth/login >/dev/null
 [ "$(code -b $TMP/admin $A/api/v1/auth/admin/activity)" = 200 ] || fail "admin activity on admin site"
 [ "$(code -b $TMP/admin $U/api/v1/auth/admin/activity)" = 404 ] || fail "admin API must be hidden on the user site"
+[ "$(code -b $TMP/admin $U/admin-user.html)" = 404 ] || fail "user site must hide the admin profile page"
 [ "$(code -b $TMP/admin $U/admin-dashboard.html)" = 404 ] || fail "dashboard must be hidden on the user site"
 
 [ "$(code -H 'Content-Type: application/json' -d '{"username":"smokeuser","password":"smoke-user-pass-1"}' $U/api/v1/auth/signup)" = 201 ] || fail "sign-up"
