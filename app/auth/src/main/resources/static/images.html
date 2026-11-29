@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image tools · Kagaz PDF</title><link rel="stylesheet" href="/kagaz-auth/auth.css"></head>
+<body><main class="wide">
+<nav class="topnav"><b>Kagaz PDF</b><a href="/">PDF tools</a><a href="/tools.html">All tools</a><a href="/utilities.html">Utilities</a><a class="on" href="/images.html">Image tools</a><a href="/profile.html">My profile</a><span class="sp"></span><a id="adm" href="/admin-dashboard.html" hidden>Admin console</a></nav>
+<p class="hint">Everything on this page runs in your browser. Your images are not uploaded.</p>
+<div class="card"><h1>Compress and convert images</h1>
+<p class="hint">WebP, SVG, PNG, JPG, GIF and BMP are read by your browser. HEIC works only in browsers that can open it (Safari).</p>
+<input id="cf" type="file" accept="image/*" multiple aria-label="Images">
+<label for="cfmt">Convert to</label><select id="cfmt"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select>
+<label for="cq">Quality: <span id="cqv">80</span>%</label><input id="cq" type="range" min="10" max="100" value="80">
+<label for="cw">Longest side, pixels (0 keeps the size)</label><input id="cw" type="number" min="0" value="0">
+<button id="cgo" type="button">Convert</button><div id="cres" class="hint"></div><div class="err" id="cmsg" role="alert"></div></div>
+<div class="card"><h1>Photos to PDF</h1>
+<p class="hint">Take pages with your camera or pick photos, then create one PDF.</p>
+<video id="cam" autoplay playsinline muted hidden style="max-width:100%;border-radius:10px"></video>
+<div><button id="camon" type="button" class="sec">Start camera</button> <button id="snap" type="button" hidden>Capture page</button> <button id="camoff" type="button" class="sec" hidden>Stop camera</button></div>
+<input id="pf" type="file" accept="image/*" multiple aria-label="Photos">
+<div id="pthumbs" class="hint">No pages yet.</div>
+<button id="ppdf" type="button">Create PDF</button> <button id="pclear" type="button" class="sec">Clear</button><div class="err" id="pmsg" role="alert"></div></div>
+<div class="card"><h1>Photo collage</h1>
+<input id="gf" type="file" accept="image/*" multiple aria-label="Collage photos">
+<label for="gc">Columns</label><select id="gc"><option>2</option><option selected>3</option><option>4</option></select>
+<label for="gg">Gap, pixels</label><input id="gg" type="number" min="0" max="80" value="12">
+<label for="gb">Background</label><input id="gb" type="color" value="#ffffff">
+<button id="ggo" type="button">Download PNG</button> <button id="ggp" type="button" class="sec">Download PDF</button><div class="err" id="gmsg" role="alert"></div></div>
+</main>
+<script src="/kagaz-auth/session.js"></script><script src="/kagaz-auth/images.js"></script><script src="/kagaz-auth/toolsnav.js"></script></body></html>
