@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create documents · Kagaz PDF</title><link rel="stylesheet" href="/kagaz-auth/auth.css"></head>
+<body><main class="wide">
+<nav class="topnav"><b>Kagaz PDF</b><a href="/">PDF tools</a><a href="/tools.html">All tools</a><a href="/utilities.html">Utilities</a><a href="/images.html">Image tools</a><a class="on" href="/documents.html">Create documents</a><a href="/profile.html">My profile</a><span class="sp"></span><a id="adm" href="/admin-dashboard.html" hidden>Admin console</a></nav>
+<p class="hint">Documents are made in your browser and are not uploaded. Text is limited to Latin letters (accents included).</p>
+<div class="card"><h1>Write PDF</h1>
+<label for="wt">Title (optional)</label><input id="wt"><label for="wb">Text</label><textarea id="wb" rows="8" style="width:100%"></textarea>
+<button id="wgo" type="button">Download PDF</button></div>
+<div class="card"><h1>Invoice</h1>
+<label for="iy">From (your business, address)</label><textarea id="iy" rows="3" style="width:100%"></textarea>
+<label for="ib">Bill to</label><textarea id="ib" rows="3" style="width:100%"></textarea>
+<label for="in">Invoice number</label><input id="in" value="INV-001"><label for="id">Date</label><input id="id" type="date">
+<label for="ic">Currency symbol</label><input id="ic" value="$" maxlength="4">
+<div id="irows"></div><button id="iadd" type="button" class="sec">Add line</button>
+<label for="it">Tax rate, %</label><input id="it" type="number" min="0" step="0.01" value="0">
+<label for="ino">Notes / payment details</label><textarea id="ino" rows="2" style="width:100%"></textarea>
+<button id="igo" type="button">Download invoice PDF</button></div>
+<div class="card"><h1>Job application</h1>
+<label for="jn">Full name</label><input id="jn"><label for="jc">Contact (email, phone, city)</label><input id="jc">
+<label for="js">Profile</label><textarea id="js" rows="3" style="width:100%"></textarea>
+<label for="je">Experience (one per line: role, company, years, what you did)</label><textarea id="je" rows="4" style="width:100%"></textarea>
+<label for="jd">Education (one per line)</label><textarea id="jd" rows="3" style="width:100%"></textarea>
+<label for="jk">Skills (comma separated)</label><input id="jk">
+<button id="jgo" type="button">Download CV PDF</button></div>
+<div class="card"><h1>Card</h1>
+<label for="kt">Message</label><textarea id="kt" rows="3" style="width:100%">Happy Birthday!</textarea>
+<label for="ks">Signed</label><input id="ks"><label for="kb">Background</label><input id="kb" type="color" value="#1d4ed8"><label for="kf">Text colour</label><input id="kf" type="color" value="#ffffff">
+<button id="kgo" type="button">Download card PDF</button> <button id="kpn" type="button" class="sec">Download PNG</button></div>
+<div class="err" id="msg" role="alert"></div>
+</main>
+<script src="/kagaz-auth/session.js"></script><script src="/kagaz-auth/documents.js"></script><script src="/kagaz-auth/toolsnav.js"></script></body></html>
