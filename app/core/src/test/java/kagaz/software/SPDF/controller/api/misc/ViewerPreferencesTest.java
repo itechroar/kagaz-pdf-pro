@@ -32,8 +32,7 @@ class ViewerPreferencesTest {
             assertThat(prefs.hideToolbar()).isTrue();
             assertThat(prefs.hideMenubar()).isFalse();
             assertThat(prefs.displayDocTitle()).isTrue();
-            assertThat(prefs.getReadingDirection())
-                    .isEqualTo(PDViewerPreferences.READING_DIRECTION.R2L);
+            assertThat(prefs.getReadingDirection()).isEqualTo("R2L");
         }
     }
 }
