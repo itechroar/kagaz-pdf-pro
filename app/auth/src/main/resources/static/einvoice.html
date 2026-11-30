@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E-invoices · Kagaz PDF</title><link rel="stylesheet" href="/kagaz-auth/auth.css"></head>
+<body><main class="wide">
+<nav class="topnav"><b>Kagaz PDF</b><a href="/">PDF tools</a><a href="/tools.html">All tools</a><a href="/utilities.html">Utilities</a><a href="/images.html">Image tools</a><a href="/documents.html">Create documents</a><a href="/pdf-checks.html">PDF checks</a><a href="/converters.html">Convert files</a><a class="on" href="/einvoice.html">E-invoices</a><a href="/profile.html">My profile</a><span class="sp"></span><a id="adm" href="/admin-dashboard.html" hidden>Admin console</a></nav>
+<p class="hint">E-invoices are made and checked in your browser; nothing is uploaded. Output is EN 16931 (Cross Industry Invoice) XML, embedded in the PDF as factur-x.xml. It is not PDF/A-3, and the checks cover the core EN 16931 rules, not the official Schematron. Where a receiver requires certified Factur-X, ZUGFeRD or XRechnung, validate with their tool as well.</p>
+<div class="card"><h1>Create e-invoice</h1>
+<fieldset><legend>Seller</legend>
+<label for="sn">Name</label><input id="sn" autocomplete="organization"><label for="ss">Street</label><input id="ss"><label for="sz">Postcode</label><input id="sz"><label for="sc">City</label><input id="sc">
+<label for="sk">Country code (e.g. DE)</label><input id="sk" maxlength="2" value="DE"><label for="sv">VAT ID</label><input id="sv" placeholder="DE123456789"></fieldset>
+<fieldset><legend>Buyer</legend>
+<label for="bn">Name</label><input id="bn"><label for="bs">Street</label><input id="bs"><label for="bz">Postcode</label><input id="bz"><label for="bc">City</label><input id="bc"><label for="bk">Country code</label><input id="bk" maxlength="2" value="DE"></fieldset>
+<fieldset><legend>Invoice</legend>
+<label for="in">Invoice number</label><input id="in" value="INV-001"><label for="id">Date</label><input id="id" type="date"><label for="idu">Due date (optional)</label><input id="idu" type="date">
+<label for="ic">Currency code</label><input id="ic" maxlength="3" value="EUR"><label for="ib">IBAN (optional)</label><input id="ib"><label for="io">Note (optional)</label><input id="io"></fieldset>
+<fieldset><legend>Lines</legend><div id="rows"></div><button id="add" type="button" class="sec">Add line</button></fieldset>
+<fieldset><legend>PDF</legend>
+<label><input type="radio" name="base" value="make" checked> Create a PDF invoice for me</label>
+<label><input type="radio" name="base" value="own"> Use my own invoice PDF (PDF invoice to e-invoice)</label>
+<input id="own" type="file" accept="application/pdf"></fieldset>
+<button id="cgo" type="button">Create e-invoice PDF</button> <button id="cxml" type="button" class="sec">Download XML only</button>
+<div class="err" id="cmsg" role="alert"></div></div>
+<div class="card"><h1>XML e-invoice to PDF</h1>
+<label for="xf">Invoice XML (CII, UBL, XRechnung) or a PDF that contains one</label><input id="xf" type="file" accept=".xml,application/xml,text/xml,application/pdf">
+<button id="xgo" type="button">Make readable PDF</button><div class="err" id="xmsg" role="alert"></div></div>
+<div class="card"><h1>Validate e-invoice</h1>
+<label for="vf">Invoice XML or e-invoice PDF</label><input id="vf" type="file" accept=".xml,application/xml,text/xml,application/pdf">
+<button id="vgo" type="button">Validate</button><div class="err" id="vmsg" role="alert"></div><ul id="vlist"></ul></div>
+</main>
+<script src="/kagaz-auth/session.js"></script><script src="/kagaz-auth/vendor/pdf-lib.min.js"></script><script src="/kagaz-auth/xmlmini.js"></script><script src="/kagaz-auth/einvoice.js"></script><script src="/kagaz-auth/einvoice-page.js"></script><script src="/kagaz-auth/toolsnav.js"></script></body></html>

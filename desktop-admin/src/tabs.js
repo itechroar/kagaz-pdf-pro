@@ -9,6 +9,8 @@ const TABS = [
   { id: 'utilities', label: 'Utilities', path: '/utilities.html' },
   { id: 'images', label: 'Image tools', path: '/images.html' },
   { id: 'checks', label: 'PDF checks', path: '/pdf-checks.html' },
+  { id: 'convert', label: 'Convert files', path: '/converters.html' },
+  { id: 'einvoice', label: 'E-invoices', path: '/einvoice.html' },
   { id: 'documents', label: 'Create documents', path: '/documents.html' },
   { id: 'audit', label: 'Audit log', path: '/admin-audit.html' },
   { id: 'developer', label: 'Developer', path: '/developer.html' },

@@ -26,8 +26,16 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
             "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
                     + " frame-ancestors 'self'; base-uri 'self'; form-action 'self'";
 
+    /**
+     * The converters page decodes HEIC with WebAssembly, which the browser blocks unless the
+     * policy allows it. It alone gets that permission; no page may evaluate strings as script.
+     */
+    static final String CSP_WITH_WASM = CSP.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'");
+
+    private static final String WASM_PAGE = "/converters.html";
+
     private static final String[] CSP_PAGES = {
-        "/login.html", "/register.html", "/tools.html", "/utilities.html", "/images.html", "/documents.html", "/pdf-checks.html", "/profile.html", "/admin-user.html", "/admin-users.html", "/admin-audit.html", "/admin-features.html", "/admin-dashboard.html", "/developer.html", "/ai.html"
+        "/login.html", "/register.html", "/tools.html", "/utilities.html", "/images.html", "/documents.html", "/pdf-checks.html", "/converters.html", "/einvoice.html", "/profile.html", "/admin-user.html", "/admin-users.html", "/admin-audit.html", "/admin-features.html", "/admin-dashboard.html", "/developer.html", "/ai.html"
     };
 
     @Override
@@ -47,7 +55,9 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
         }
         for (String page : CSP_PAGES) {
             if (path.equals(page)) {
-                res.setHeader("Content-Security-Policy", CSP);
+                res.setHeader(
+                        "Content-Security-Policy",
+                        WASM_PAGE.equals(path) ? CSP_WITH_WASM : CSP);
                 break;
             }
         }

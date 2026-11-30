@@ -30,6 +30,12 @@ curl -s -c $TMP/admin -H 'Content-Type: application/json' -d "{\"username\":\"ad
 [ "$(code -H 'Content-Type: application/json' -d '{"username":"smokeuser","password":"smoke-user-pass-1"}' $U/api/v1/auth/signup)" = 201 ] || fail "sign-up"
 [ "$(code -H 'Content-Type: application/json' -d '{"username":"smokeuser","password":"smoke-user-pass-1"}' $A/api/v1/auth/signup)" = 404 ] || fail "no sign-up on the admin site"
 curl -s -c $TMP/user -H 'Content-Type: application/json' -d '{"username":"smokeuser","password":"smoke-user-pass-1"}' $U/api/v1/auth/login >/dev/null
+[ "$(code -b $TMP/user $U/einvoice.html)" = 200 ] || fail "e-invoice page"
+curl -s -b $TMP/user -D $TMP/hc -o /dev/null $U/converters.html
+grep -qi "wasm-unsafe-eval" $TMP/hc || fail "converters page must allow WebAssembly for HEIC"
+curl -s -b $TMP/user -D $TMP/he -o /dev/null $U/einvoice.html
+grep -qi "wasm-unsafe-eval" $TMP/he && fail "only the converters page may allow WebAssembly"
+[ "$(code -b $TMP/user $U/kagaz-auth/vendor/pdf.worker.min.js)" = 200 ] || fail "vendored pdf.js worker"
 [ "$(code -b $TMP/user -H "Accept: text/html" $U/)" = 200 ] || fail "user reaches the tools"
 [ "$(code -b $TMP/user -H "Accept: text/html" $A/)" = 403 ] || fail "user must be refused on the admin site"
 

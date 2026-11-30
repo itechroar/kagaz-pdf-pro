@@ -37,4 +37,12 @@ class SecurityHeadersFilterTest {
         assertEquals(SecurityHeadersFilter.CSP, run("/login.html", false).getHeader("Content-Security-Policy"));
         assertEquals("no-store", run("/api/v1/auth/me", false).getHeader("Cache-Control"));
     }
+
+    @Test
+    void onlyTheConvertersPageMayRunWebAssembly() throws Exception {
+        assertEquals(
+                SecurityHeadersFilter.CSP_WITH_WASM,
+                run("/converters.html", false).getHeader("Content-Security-Policy"));
+        assertEquals(SecurityHeadersFilter.CSP, run("/einvoice.html", false).getHeader("Content-Security-Policy"));
+    }
 }

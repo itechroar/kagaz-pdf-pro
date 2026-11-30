@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const { TABS } = require('../src/tabs');
 
 test('the console has the admin sections plus the full user app', () => {
-  assert.deepStrictEqual(TABS.map((t) => t.id), ['dashboard', 'users', 'tools', 'catalogue', 'utilities', 'images', 'checks', 'documents', 'audit', 'developer', 'app']);
+  assert.deepStrictEqual(TABS.map((t) => t.id), ['dashboard', 'users', 'tools', 'catalogue', 'utilities', 'images', 'checks', 'convert', 'einvoice', 'documents', 'audit', 'developer', 'app']);
   assert.ok(TABS.every((t) => t.path.startsWith('/')));
   assert.strictEqual(TABS.find((t) => t.id === 'app').path, '/');
 });
