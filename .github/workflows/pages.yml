@@ -17,7 +17,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Share the tool catalogue with the app
         run: cp app/auth/src/main/resources/static/kagaz-auth/tools-data.js app/auth/src/main/resources/static/kagaz-auth/tools-page.js website/
       - uses: actions/setup-node@v4
