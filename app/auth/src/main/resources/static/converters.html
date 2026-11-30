@@ -20,10 +20,10 @@
 <div class="card"><h1>UDF to PDF</h1>
 <label for="uf">UDF document</label><input id="uf" type="file" accept=".udf">
 <button id="ugo" type="button">Convert to PDF</button><div class="err" id="umsg" role="alert"></div>
-<p class="hint">Keeps the text only; fonts, tables and images from the UDF are not carried over. Turkish and other letters outside Latin-1 are replaced with ?.</p></div>
+<p class="hint">Keeps the text only; fonts, tables and images from the UDF are not carried over. Latin, Turkish, Cyrillic and Greek letters are kept; Chinese, Japanese, Korean and Arabic are not supported.</p></div>
 <div class="card"><h1>OFD to PDF (basic)</h1>
 <label for="ff">OFD document</label><input id="ff" type="file" accept=".ofd">
 <button id="fgo" type="button">Convert to PDF</button><div class="err" id="fmsg" role="alert"></div>
 <p class="hint">Draws text, simple shapes and images. Annotations, stamps and embedded fonts are not supported, and pages become pictures, so text in the PDF cannot be selected. Check the result against the original.</p></div>
 </main>
-<script src="/kagaz-auth/session.js"></script><script src="/kagaz-auth/vendor/fflate.js"></script><script src="/kagaz-auth/vendor/pdf-lib.min.js"></script><script src="/kagaz-auth/vendor/pdf.min.js"></script><script src="/kagaz-auth/vendor/libheif-bundle.js"></script><script src="/kagaz-auth/xmlmini.js"></script><script src="/kagaz-auth/converters.js"></script><script src="/kagaz-auth/ofd.js"></script><script src="/kagaz-auth/converters-page.js"></script><script src="/kagaz-auth/toolsnav.js"></script></body></html>
+<script src="/kagaz-auth/session.js"></script><script src="/kagaz-auth/vendor/fflate.js"></script><script src="/kagaz-auth/vendor/fontkit.umd.min.js"></script><script src="/kagaz-auth/vendor/pdf-lib.min.js"></script><script src="/kagaz-auth/vendor/pdf.min.js"></script><script src="/kagaz-auth/vendor/libheif-bundle.js"></script><script src="/kagaz-auth/xmlmini.js"></script><script src="/kagaz-auth/converters.js"></script><script src="/kagaz-auth/ofd.js"></script><script src="/kagaz-auth/converters-page.js"></script><script src="/kagaz-auth/toolsnav.js"></script></body></html>

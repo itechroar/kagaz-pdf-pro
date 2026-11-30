@@ -21,7 +21,7 @@ const PAGES = [
 const SCRIPTS = [
   'xmlmini.js', 'einvoice.js', 'einvoice-page.js', 'converters.js', 'converters-page.js', 'ofd.js', 'images.js', 'documents.js', 'utilities.js', 'qrcode-generator.js', 'auth.css'
 ];
-const VENDOR = ['fflate.js', 'pdf-lib.min.js', 'pdf.min.js', 'pdf.worker.min.js', 'libheif-bundle.js'];
+const VENDOR = ['fflate.js', 'pdf-lib.min.js', 'pdf.min.js', 'pdf.worker.min.js', 'libheif-bundle.js', 'fontkit.umd.min.js', 'DejaVuSans.ttf'];
 
 function fail(msg) { console.error('build-studio: ' + msg); process.exit(1); }
 

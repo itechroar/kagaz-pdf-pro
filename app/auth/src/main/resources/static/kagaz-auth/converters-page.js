@@ -16,7 +16,7 @@
     });
   }
 
-  pdfjsLib.GlobalWorkerOptions.workerSrc = '/kagaz-auth/vendor/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'kagaz-auth/vendor/pdf.worker.min.js';
   function openPdf(file) { return bytesOf(file).then(function (b) { return pdfjsLib.getDocument({data: b}).promise; }); }
 
   var heifLib = libheif;
@@ -97,9 +97,17 @@
     });
   });
 
+  var fontPromise = null;
+  function unicodeFont() {
+    if (!fontPromise) {
+      fontPromise = fetch('kagaz-auth/vendor/DejaVuSans.ttf').then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (b) { return b ? new Uint8Array(b) : null; }).catch(function () { return null; });
+    }
+    return fontPromise;
+  }
+
   task('ugo', 'umsg', 'uf', function (files) {
     var file = files[0];
-    return bytesOf(file).then(function (b) { return KagazConvert.udfToPdf(b, stem(file.name)); }).then(function (pdf) { save(new Blob([pdf], {type: 'application/pdf'}), stem(file.name) + '.pdf'); });
+    return Promise.all([bytesOf(file), unicodeFont()]).then(function (r) { return KagazConvert.udfToPdf(r[0], stem(file.name), r[1]); }).then(function (pdf) { save(new Blob([pdf], {type: 'application/pdf'}), stem(file.name) + '.pdf'); });
   });
 
   task('fgo', 'fmsg', 'ff', function (files, msg) {

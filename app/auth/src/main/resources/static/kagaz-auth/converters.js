@@ -4,11 +4,11 @@
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory(require('./xmlmini.js'), require('./vendor/pdf-lib.min.js'), require('./vendor/fflate.js'));
+    module.exports = factory(require('./xmlmini.js'), require('./vendor/pdf-lib.min.js'), require('./vendor/fflate.js'), require('./vendor/fontkit.umd.min.js'));
   } else {
-    root.KagazConvert = factory(root.KagazXml, root.PDFLib, root.fflate);
+    root.KagazConvert = factory(root.KagazXml, root.PDFLib, root.fflate, root.fontkit);
   }
-})(typeof self !== 'undefined' ? self : this, function (Xml, PDFLib, fflate) {
+})(typeof self !== 'undefined' ? self : this, function (Xml, PDFLib, fflate, fontkit) {
   function latin(s) { return String(s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/€/g, 'EUR').replace(/[^\x20-\x7E\xA0-\xFF]/g, '?'); }
 
   /** Text of a .udf (Universal Document Format) container: its content.xml CDATA. Throws if it is not a UDF. */
@@ -22,14 +22,21 @@
     return content ? content.text.replace(/\r\n?/g, '\n') : '';
   }
 
-  /** A4 text PDF of plain text, wrapped to the page. Latin letters only. Resolves to Uint8Array. */
-  function textToPdf(text, title) {
+  /**
+   * A4 text PDF of plain text, wrapped to the page. With fontBytes (a TrueType font) letters the
+   * font covers are kept; without it text is limited to Latin-1 and other letters become ?.
+   * Resolves to Uint8Array.
+   */
+  function textToPdf(text, title, fontBytes) {
     var P = PDFLib;
     return P.PDFDocument.create().then(function (doc) {
-      return doc.embedFont(P.StandardFonts.Helvetica).then(function (font) {
+      if (fontBytes) { doc.registerFontkit(fontkit); }
+      var embedded = fontBytes ? doc.embedFont(fontBytes, {subset: false}) : doc.embedFont(P.StandardFonts.Helvetica);
+      return embedded.then(function (font) {
         var W = 595, H = 842, M = 56, size = 11, lh = 15, page = doc.addPage([W, H]), y = H - M;
         if (title) { doc.setTitle(title); }
-        latin(text).split('\n').forEach(function (para) {
+        var prepared = fontBytes ? String(text).replace(/[\u0000-\u0008\u000B-\u001F]/g, '').replace(/\t/g, '    ') : latin(text);
+        prepared.split('\n').forEach(function (para) {
           var line = '', words = para.split(/\s+/).filter(Boolean);
           function emit(l) {
             if (y < M) { page = doc.addPage([W, H]); y = H - M; }
@@ -48,7 +55,7 @@
     });
   }
 
-  function udfToPdf(bytes, name) { return textToPdf(udfText(bytes), name); }
+  function udfToPdf(bytes, name, fontBytes) { return textToPdf(udfText(bytes), name, fontBytes); }
 
   /** One JPEG or PNG per page. The page is widthMm x heightMm when given, else the image's pixel size. Resolves to Uint8Array. */
   function imagesToPdf(images) {
@@ -88,18 +95,26 @@
     });
   }
 
-  /** Place cells into columns so that cells starting at (nearly) the same x share a column. */
+  /**
+   * Place cells into columns. A cell joins the column whose horizontal span it overlaps most, so
+   * right-aligned numbers share a column with their left-aligned header.
+   */
   function alignColumns(rows) {
-    var xs = [];
-    rows.forEach(function (r) { r.forEach(function (c) { if (!xs.some(function (x) { return Math.abs(x - c.x) <= 6; })) { xs.push(c.x); } }); });
-    xs.sort(function (a, b) { return a - b; });
-    return rows.map(function (r) {
-      var out = new Array(xs.length).fill('');
+    var cols = [];
+    rows.forEach(function (r) {
       r.forEach(function (c) {
-        var idx = 0, best = Infinity;
-        xs.forEach(function (x, i) { var d = Math.abs(x - c.x); if (d < best) { best = d; idx = i; } });
-        out[idx] = out[idx] ? out[idx] + ' ' + c.text : c.text;
+        var best = null, bestOverlap = 0;
+        cols.forEach(function (col) {
+          var overlap = Math.min(col.end, c.end) - Math.max(col.start, c.x);
+          if (overlap > bestOverlap) { bestOverlap = overlap; best = col; }
+        });
+        if (best) { best.start = Math.min(best.start, c.x); best.end = Math.max(best.end, c.end); c.col = best; } else { c.col = {start: c.x, end: c.end}; cols.push(c.col); }
       });
+    });
+    cols.sort(function (a, b) { return a.start - b.start; });
+    return rows.map(function (r) {
+      var out = new Array(cols.length).fill('');
+      r.forEach(function (c) { var idx = cols.indexOf(c.col); out[idx] = out[idx] ? out[idx] + ' ' + c.text : c.text; });
       return out;
     });
   }

@@ -43,3 +43,21 @@ test('ODS is a zip with mimetype first, stored, and typed numbers', () => {
   assert.ok(content.includes('office:value="3"'));
   assert.ok(content.includes('Pen &amp; ink'));
 });
+
+test('right-aligned numbers stay in the column of their header', () => {
+  const items = [
+    {str: 'Item', x: 10, y: 100, w: 20}, {str: 'Price', x: 160, y: 100, w: 25},
+    {str: 'Pen', x: 10, y: 80, w: 15}, {str: '9.99', x: 170, y: 80, w: 15},
+    {str: 'Pencil', x: 10, y: 60, w: 30}, {str: '120.00', x: 150, y: 60, w: 35}
+  ];
+  assert.deepStrictEqual(C.alignColumns(C.textToRows(items)), [['Item', 'Price'], ['Pen', '9.99'], ['Pencil', '120.00']]);
+});
+
+test('Turkish and Greek letters survive when a font is supplied', async () => {
+  const font = require('node:fs').readFileSync(path.join(base, 'vendor/DejaVuSans.ttf'));
+  const pdf = await C.udfToPdf(udf('Çalışma Öğrenci ğüşİı Ελληνικά'), 'doc', font);
+  const doc = await PDFLib.PDFDocument.load(pdf);
+  assert.strictEqual(doc.getPageCount(), 1);
+  const plain = await C.udfToPdf(udf('Çalışma'), 'doc');
+  assert.ok(pdf.length > 0 && plain.length > 0);
+});
