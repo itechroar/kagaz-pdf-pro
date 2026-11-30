@@ -1,8 +1,9 @@
 /**
  * Basic OFD (GB/T 33190, the Chinese open fixed-layout format) reader that draws pages to canvases
- * for PDF export. Handles page size, text with per-glyph spacing, simple paths (lines, curves,
- * fills, strokes) and embedded images. Not handled: annotations and stamps, templates, clipping,
- * transforms, gradients, and embedded fonts, so text uses whichever system font matches by name.
+ * for PDF export. Handles page size, template pages, text with per-glyph spacing in both
+ * directions, paths (lines, curves, fills, strokes), object transforms and embedded images the
+ * browser can decode (JPEG, PNG, BMP; not JBIG2). Not handled: annotations and stamps, clipping,
+ * gradients and patterns, and embedded fonts, so text uses whichever system font matches by name.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -36,20 +37,22 @@
     return out.length >= count - 1 ? out : null;
   }
 
+  function ctmOf(node) { var m = numbers(node.attrs.CTM); return m.length === 6 && m.every(function (v) { return !isNaN(v); }) ? m : null; }
+
   function parseObjects(layer) {
     var objs = [];
     layer.children.forEach(function (n) {
       var b = box(n.attrs.Boundary);
       if (n.name === 'TextObject' && b) {
-        objs.push({type: 'text', box: b, font: n.attrs.Font, size: Number(n.attrs.Size) || 3.5, weight: Number(n.attrs.Weight) || 400, italic: n.attrs.Italic === 'true',
+        objs.push({type: 'text', box: b, ctm: ctmOf(n), font: n.attrs.Font, size: Number(n.attrs.Size) || 3.5, weight: Number(n.attrs.Weight) || 400, italic: n.attrs.Italic === 'true',
           fill: colour(n, 'FillColor', 'rgb(0,0,0)'),
-          codes: Xml.all(n, 'TextCode').map(function (t) { return {x: Number(t.attrs.X) || 0, y: Number(t.attrs.Y) || 0, deltaX: t.attrs.DeltaX, text: t.text}; })});
+          codes: Xml.all(n, 'TextCode').map(function (t) { return {x: Number(t.attrs.X) || 0, y: Number(t.attrs.Y) || 0, deltaX: t.attrs.DeltaX, deltaY: t.attrs.DeltaY, text: t.text}; })});
       } else if (n.name === 'PathObject' && b) {
-        objs.push({type: 'path', box: b, lineWidth: Number(n.attrs.LineWidth) || 0.353, stroke: n.attrs.Stroke !== 'false', fillIt: n.attrs.Fill === 'true',
+        objs.push({type: 'path', box: b, ctm: ctmOf(n), lineWidth: Number(n.attrs.LineWidth) || 0.353, stroke: n.attrs.Stroke !== 'false', fillIt: n.attrs.Fill === 'true',
           strokeColor: colour(n, 'StrokeColor', 'rgb(0,0,0)'), fillColor: colour(n, 'FillColor', 'rgb(0,0,0)'), data: Xml.text(n, 'AbbreviatedData')});
       } else if (n.name === 'ImageObject' && b) {
-        objs.push({type: 'image', box: b, resource: n.attrs.ResourceID});
-      } else if (n.name === 'Layer' || n.name === 'CompositeObject') {
+        objs.push({type: 'image', box: b, ctm: ctmOf(n), resource: n.attrs.ResourceID});
+      } else if (n.name === 'Layer' || n.name === 'PageBlock' || n.name === 'CompositeObject') {
         objs = objs.concat(parseObjects(n));
       }
     });
@@ -60,8 +63,12 @@
   function parse(bytes) {
     var files;
     try { files = fflate.unzipSync(bytes); } catch (e) { throw new Error('This is not an OFD file (it is not a zip archive).'); }
-    function text(p) { var f = files[p]; if (!f) { throw new Error('OFD package is missing ' + p + '.'); } return new TextDecoder('utf-8').decode(f); }
-    if (!files['OFD.xml']) { throw new Error('This is not an OFD file: OFD.xml is missing.'); }
+    var lower = {};
+    Object.keys(files).forEach(function (name) { lower[name.toLowerCase()] = name; });
+    function has(p) { return !!(files[p] || lower[p.toLowerCase()]); }
+    function get(p) { return files[p] || files[lower[p.toLowerCase()]]; }
+    function text(p) { var f = get(p); if (!f) { throw new Error('OFD package is missing ' + p + '.'); } return new TextDecoder('utf-8').decode(f); }
+    if (!has('OFD.xml')) { throw new Error('This is not an OFD file: OFD.xml is missing.'); }
     var docRoot = Xml.text(Xml.parse(text('OFD.xml')), 'DocBody/DocRoot');
     if (!docRoot) { throw new Error('OFD.xml does not name a document.'); }
     var docDir = dirOf(docRoot), doc = Xml.parse(text(docRoot)), common = Xml.find(doc, 'CommonData');
@@ -70,42 +77,75 @@
     function readRes(relPath) {
       if (!relPath) { return; }
       var path = join(docDir, relPath), res;
-      if (!files[path]) { return; }
+      if (!has(path)) { return; }
       res = Xml.parse(text(path));
       var base = join(dirOf(path), res.attrs.BaseLoc || '');
       Xml.all(Xml.find(res, 'Fonts'), 'Font').forEach(function (f) { fonts[f.attrs.ID] = f.attrs.FamilyName || f.attrs.FontName || ''; });
       Xml.all(Xml.find(res, 'MultiMedias'), 'MultiMedia').forEach(function (m) {
         var file = Xml.text(m, 'MediaFile'), full = file ? join(base, file) : '';
-        if (m.attrs.Type === 'Image' && files[full]) { images[m.attrs.ID] = files[full]; }
+        if (m.attrs.Type === 'Image' && has(full)) { images[m.attrs.ID] = get(full); }
       });
     }
     Xml.all(common, 'PublicRes').forEach(function (r) { readRes(r.text.trim()); });
     Xml.all(common, 'DocumentRes').forEach(function (r) { readRes(r.text.trim()); });
+    function layersOf(content) {
+      var objects = [];
+      Xml.all(Xml.find(content, 'Content'), 'Layer').forEach(function (layer) { objects = objects.concat(parseObjects(layer)); });
+      return objects;
+    }
+    var templates = {};
+    Xml.all(common, 'TemplatePage').forEach(function (t) {
+      var path = join(docDir, t.attrs.BaseLoc || '');
+      if (has(path)) { templates[t.attrs.ID] = layersOf(Xml.parse(text(path))); }
+    });
     var pages = Xml.all(Xml.find(doc, 'Pages'), 'Page').map(function (p) {
       var loc = join(docDir, p.attrs.BaseLoc || ''), page = Xml.parse(text(loc)), b = box(Xml.text(page, 'Area/PhysicalBox')) || defaultBox;
-      var objects = [];
-      Xml.all(Xml.find(page, 'Content'), 'Layer').forEach(function (layer) { objects = objects.concat(parseObjects(layer)); });
-      return {width: b[2], height: b[3], objects: objects};
+      var below = [], above = [];
+      Xml.all(page, 'Template').forEach(function (t) {
+        var objs = templates[t.attrs.TemplateID] || [];
+        if (t.attrs.ZOrder === 'Foreground') { above = above.concat(objs); } else { below = below.concat(objs); }
+      });
+      return {width: b[2], height: b[3], objects: below.concat(layersOf(page), above)};
     });
     if (!pages.length) { throw new Error('This OFD file has no pages.'); }
     return {pages: pages, images: images, fonts: fonts};
   }
 
-  function drawPath(ctx, o, k) {
-    var t = String(o.data).trim().split(/\s+/), i = 0, bx = o.box[0], by = o.box[1];
-    function pt(a, b) { return [(bx + Number(a)) * k, (by + Number(b)) * k]; }
+  /** Moves the context into an object's own space (millimetres): origin at its boundary, then its CTM. */
+  function enter(ctx, o, k) {
+    ctx.save();
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.translate(o.box[0], o.box[1]);
+    if (o.ctm) { ctx.transform(o.ctm[0], o.ctm[1], o.ctm[2], o.ctm[3], o.ctm[4], o.ctm[5]); }
+  }
+
+  function drawPath(ctx, o) {
+    var t = String(o.data).trim().split(/\s+/), i = 0;
     ctx.beginPath();
     while (i < t.length) {
-      var c = t[i++], a;
-      if (c === 'M' || c === 'S') { a = pt(t[i], t[i + 1]); ctx.moveTo(a[0], a[1]); i += 2; }
-      else if (c === 'L') { a = pt(t[i], t[i + 1]); ctx.lineTo(a[0], a[1]); i += 2; }
-      else if (c === 'B') { var p1 = pt(t[i], t[i + 1]), p2 = pt(t[i + 2], t[i + 3]), p3 = pt(t[i + 4], t[i + 5]); ctx.bezierCurveTo(p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]); i += 6; }
-      else if (c === 'Q') { var q1 = pt(t[i], t[i + 1]), q2 = pt(t[i + 2], t[i + 3]); ctx.quadraticCurveTo(q1[0], q1[1], q2[0], q2[1]); i += 4; }
+      var c = t[i++];
+      if (c === 'M' || c === 'S') { ctx.moveTo(Number(t[i]), Number(t[i + 1])); i += 2; }
+      else if (c === 'L') { ctx.lineTo(Number(t[i]), Number(t[i + 1])); i += 2; }
+      else if (c === 'B') { ctx.bezierCurveTo(Number(t[i]), Number(t[i + 1]), Number(t[i + 2]), Number(t[i + 3]), Number(t[i + 4]), Number(t[i + 5])); i += 6; }
+      else if (c === 'Q') { ctx.quadraticCurveTo(Number(t[i]), Number(t[i + 1]), Number(t[i + 2]), Number(t[i + 3])); i += 4; }
       else if (c === 'A') { i += 7; }
       else if (c === 'C') { ctx.closePath(); }
     }
     if (o.fillIt) { ctx.fillStyle = o.fillColor; ctx.fill(); }
-    if (o.stroke) { ctx.strokeStyle = o.strokeColor; ctx.lineWidth = Math.max(o.lineWidth * k, 0.5); ctx.stroke(); }
+    if (o.stroke) { ctx.strokeStyle = o.strokeColor; ctx.lineWidth = o.lineWidth; ctx.stroke(); }
+  }
+
+  function drawText(ctx, o, model) {
+    var family = model.fonts[o.font] ? "'" + model.fonts[o.font].replace(/'/g, '') + "'," + FONT_FALLBACK : FONT_FALLBACK;
+    ctx.font = (o.italic ? 'italic ' : '') + (o.weight >= 600 ? 'bold ' : '') + o.size + 'px ' + family; ctx.fillStyle = o.fill; ctx.textBaseline = 'alphabetic';
+    o.codes.forEach(function (c) {
+      var chars = Array.from(c.text), dx = advances(c.deltaX, chars.length), dy = advances(c.deltaY, chars.length), x = c.x, y = c.y;
+      if (!dx && !dy) { ctx.fillText(c.text, x, y); return; }
+      chars.forEach(function (ch, i) {
+        ctx.fillText(ch, x, y);
+        x += dx && i < dx.length ? dx[i] : 0; y += dy && i < dy.length ? dy[i] : 0;
+      });
+    });
   }
 
   /** Draws one parsed page to a new canvas at the given dpi. Resolves to the canvas. */
@@ -116,20 +156,19 @@
     var chain = Promise.resolve();
     page.objects.forEach(function (o) {
       chain = chain.then(function () {
-        if (o.type === 'path') { drawPath(ctx, o, k); return null; }
-        if (o.type === 'text') {
-          var family = model.fonts[o.font] ? "'" + model.fonts[o.font].replace(/'/g, '') + "'," + FONT_FALLBACK : FONT_FALLBACK;
-          ctx.font = (o.italic ? 'italic ' : '') + (o.weight >= 600 ? 'bold ' : '') + (o.size * k) + 'px ' + family; ctx.fillStyle = o.fill; ctx.textBaseline = 'alphabetic';
-          o.codes.forEach(function (c) {
-            var chars = Array.from(c.text), adv = advances(c.deltaX, chars.length), x = o.box[0] + c.x, y = o.box[1] + c.y;
-            if (!adv) { ctx.fillText(c.text, x * k, y * k); return; }
-            chars.forEach(function (ch, i) { ctx.fillText(ch, x * k, y * k); x += i < adv.length ? adv[i] : 0; });
-          });
-          return null;
+        if (o.type === 'image') {
+          var data = model.images[o.resource];
+          if (!data) { return null; }
+          return createImageBitmap(new Blob([data])).then(function (bmp) {
+            enter(ctx, o, k);
+            if (o.ctm) { ctx.drawImage(bmp, 0, 0, 1, 1); } else { ctx.drawImage(bmp, 0, 0, o.box[2], o.box[3]); }
+            ctx.restore();
+          }).catch(function () { return null; });
         }
-        var data = model.images[o.resource];
-        if (!data) { return null; }
-        return createImageBitmap(new Blob([data])).then(function (bmp) { ctx.drawImage(bmp, o.box[0] * k, o.box[1] * k, o.box[2] * k, o.box[3] * k); }).catch(function () { return null; });
+        enter(ctx, o, k);
+        if (o.type === 'path') { drawPath(ctx, o); } else { drawText(ctx, o, model); }
+        ctx.restore();
+        return null;
       });
     });
     return chain.then(function () { return canvas; });

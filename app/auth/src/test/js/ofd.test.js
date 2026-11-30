@@ -42,4 +42,20 @@ test('non-OFD input is refused clearly', () => {
   assert.throws(() => O.parse(fflate.zipSync({'a.txt': enc('x')})), /OFD.xml is missing/);
 });
 
+test('template pages, PageBlock nesting, case-mismatched paths and vertical glyph spacing', () => {
+  const zip = fflate.zipSync({
+    'OFD.xml': enc('<ofd:OFD xmlns:ofd="x"><ofd:DocBody><ofd:DocRoot>Doc_0/Document.xml</ofd:DocRoot></ofd:DocBody></ofd:OFD>'),
+    'Doc_0/Document.xml': enc('<ofd:Document xmlns:ofd="x"><ofd:CommonData><ofd:TemplatePage ID="2" BaseLoc="Tpls/T/Content.xml"/><ofd:PageArea><ofd:PhysicalBox>0 0 210 140</ofd:PhysicalBox></ofd:PageArea><ofd:DocumentRes>DocumentRes.xml</ofd:DocumentRes></ofd:CommonData><ofd:Pages><ofd:Page ID="1" BaseLoc="Pages/P/Content.xml"/></ofd:Pages></ofd:Document>'),
+    'Doc_0/DocumentRes.xml': enc('<ofd:Res xmlns:ofd="x" BaseLoc="Res"><ofd:MultiMedias><ofd:MultiMedia ID="4" Type="Image"><ofd:MediaFile>Image_4.JPEG</ofd:MediaFile></ofd:MultiMedia></ofd:MultiMedias></ofd:Res>'),
+    'DOC_0/Res/Image_4.JPEG': new Uint8Array([255, 216]),
+    'Doc_0/Tpls/T/Content.xml': enc('<ofd:Page xmlns:ofd="x"><ofd:Content><ofd:Layer ID="1"><ofd:PathObject Boundary="0 0 10 10"><ofd:AbbreviatedData>M 0 0 L 10 10</ofd:AbbreviatedData></ofd:PathObject></ofd:Layer></ofd:Content></ofd:Page>'),
+    'Doc_0/Pages/P/Content.xml': enc('<ofd:Page xmlns:ofd="x"><ofd:Template TemplateID="2" ZOrder="Foreground"/><ofd:Content><ofd:Layer ID="3"><ofd:PageBlock ID="4"><ofd:TextObject Boundary="0 0 50 50" Font="1" Size="4"><ofd:TextCode X="0" Y="4" DeltaY="g 2 4.5">abc</ofd:TextCode></ofd:TextObject><ofd:ImageObject Boundary="0 0 5 5" CTM="5 0 0 5 0 0" ResourceID="4"/></ofd:PageBlock></ofd:Layer></ofd:Content></ofd:Page>')
+  });
+  const m = O.parse(zip);
+  assert.deepStrictEqual(m.pages[0].objects.map((o) => o.type), ['text', 'image', 'path'], 'foreground template is drawn last');
+  assert.deepStrictEqual(m.pages[0].objects[1].ctm, [5, 0, 0, 5, 0, 0]);
+  assert.ok(m.images['4'], 'image found despite DOC_0 vs Doc_0');
+  assert.strictEqual(m.pages[0].objects[0].codes[0].deltaY, 'g 2 4.5');
+});
+
 module.exports = {sample};
