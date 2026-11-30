@@ -327,3 +327,4 @@ desktop/resources/jre/
 
 # The committed example config
 !.env.example
+website/studio/

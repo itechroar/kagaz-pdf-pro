@@ -38,7 +38,7 @@ jobs:
       - run: node --check src/main.js && node --check src/shell.js && node --check src/preload.js
         working-directory: desktop-admin
       - name: Browser-side tool tests (e-invoice, converters, OFD)
-        run: node --test app/auth/src/test/js
+        run: node --test "app/auth/src/test/js/*.test.js"
 
   backend:
     runs-on: ubuntu-latest

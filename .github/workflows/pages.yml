@@ -2,7 +2,7 @@ name: website
 on:
   push:
     branches: [main]
-    paths: ['website/**', 'app/auth/src/main/resources/static/kagaz-auth/tools-*.js']
+    paths: ['website/**', 'scripts/build-studio.mjs', 'app/auth/src/main/resources/static/**']
   workflow_dispatch:
 
 permissions:
@@ -20,6 +20,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Share the tool catalogue with the app
         run: cp app/auth/src/main/resources/static/kagaz-auth/tools-data.js app/auth/src/main/resources/static/kagaz-auth/tools-page.js website/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build Kagaz Studio (offline-capable browser tools)
+        run: node scripts/build-studio.mjs website/studio
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
