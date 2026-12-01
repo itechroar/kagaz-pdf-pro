@@ -26,8 +26,7 @@ public class ValidateEInvoiceController {
 
     @AutoJobPostMapping(
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
-            value = "/validate-einvoice",
-            produces = MediaType.APPLICATION_JSON_VALUE)
+            value = "/validate-einvoice")
     @Operation(
             summary = "Validate an EN 16931 e-invoice (UN/CEFACT CII XML)",
             description =
