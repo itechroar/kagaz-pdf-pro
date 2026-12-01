@@ -47,17 +47,23 @@ function serverEnv(platform, env, serverDir) {
   return { ...env, [key]: merged };
 }
 
-function findOnPath(names, env, platform) {
+/** Full path of the first of names found on PATH, or null. */
+function locateOnPath(names, env, platform) {
   const key = Object.keys(env).find((k) => k.toLowerCase() === 'path') || 'PATH';
   const exts = platform === 'win32' ? ['.exe', '.cmd', '.bat', ''] : [''];
   for (const dir of (env[key] || '').split(path.delimiter).filter(Boolean)) {
     for (const name of names) {
       for (const ext of exts) {
-        if (fs.existsSync(path.join(dir, name + ext))) return true;
+        const candidate = path.join(dir, name + ext);
+        if (fs.existsSync(candidate)) return candidate;
       }
     }
   }
-  return false;
+  return null;
+}
+
+function findOnPath(names, env, platform) {
+  return locateOnPath(names, env, platform) !== null;
 }
 
 /** Tools from TOOLS that cannot be found in the given (already extended) environment. */
@@ -104,4 +110,4 @@ function installInTerminal(platform, env) {
   return false;
 }
 
-module.exports = { installInTerminal, TOOLS, extraPathDirs, serverEnv, missingTools, installCommand, findOnPath };
+module.exports = { locateOnPath, installInTerminal, TOOLS, extraPathDirs, serverEnv, missingTools, installCommand, findOnPath };

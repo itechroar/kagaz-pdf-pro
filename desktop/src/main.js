@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { startServer } = require('./server');
 const { serverEnv, missingTools, installCommand, installInTerminal } = require('./tools');
+const printer = require('./printer');
 const { normalizeServerUrl, isCleartextRemote, loadConfig, saveConfig } = require('./config');
 
 const PHONE_PORT = 8080;
@@ -125,6 +126,30 @@ async function togglePhoneMode() {
   }
 }
 
+let stopWatching = () => {};
+
+function startPrinterWatch() {
+  stopWatching();
+  const paths = printer.printerPaths(app.getPath('userData'));
+  if (!printer.isInstalled(paths, process.platform, os.homedir())) return;
+  stopWatching = printer.watchSpool(paths, (pdf) => { shell.showItemInFolder(pdf); }, (e) => {
+    dialog.showErrorBox('Kagaz PDF printer', e.message);
+  });
+}
+
+async function setPrinterInstalled(install) {
+  const paths = printer.printerPaths(app.getPath('userData'));
+  try {
+    if (install) await printer.install(paths, process.platform, os.homedir());
+    else await printer.uninstall(paths, process.platform, os.homedir());
+    startPrinterWatch();
+    const where = process.platform === 'darwin' ? 'Choose "Save to Kagaz PDF" in the PDF menu of any Print dialog.' : 'Print to the printer named "Kagaz PDF" from any program.';
+    dialog.showMessageBox({ message: install ? 'Printer installed' : 'Printer removed', detail: install ? `${where}\nFinished PDFs are saved in ${paths.outDir}.` : '' });
+  } catch (e) {
+    dialog.showErrorBox('Kagaz PDF printer', e.message);
+  }
+}
+
 function buildMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : [{ label: 'File', submenu: [{ role: 'quit' }] }]),
@@ -143,6 +168,16 @@ function buildMenu() {
           label: 'Phone',
           submenu: [{ label: phoneMode ? 'Stop sharing with phone' : 'Use with phone…', click: togglePhoneMode }],
         }]),
+    ...(process.platform === 'win32' || process.platform === 'darwin'
+      ? [{
+          label: 'Printer',
+          submenu: [
+            { label: 'Install the Kagaz PDF printer…', click: () => setPrinterInstalled(true) },
+            { label: 'Remove the Kagaz PDF printer', click: () => setPrinterInstalled(false) },
+            { label: 'Open the folder of printed PDFs', click: () => { const d = printer.printerPaths(app.getPath('userData')).outDir; fs.mkdirSync(d, { recursive: true }); shell.openPath(d); } },
+          ],
+        }]
+      : []),
     { role: 'windowMenu' },
   ]));
 }
@@ -244,6 +279,6 @@ async function createWindow() {
   if (!remoteUrl) await warnAboutMissingTools();
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(createWindow).then(startPrinterWatch);
 app.on('window-all-closed', () => app.quit());
 app.on('will-quit', () => { if (server) server.stop(); });
