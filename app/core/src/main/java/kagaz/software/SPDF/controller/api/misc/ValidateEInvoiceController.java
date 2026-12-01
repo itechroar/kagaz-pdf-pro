@@ -15,7 +15,10 @@ import lombok.RequiredArgsConstructor;
 import kagaz.software.SPDF.service.EInvoiceSchematronService;
 import kagaz.software.common.annotations.AutoJobPostMapping;
 import kagaz.software.common.annotations.api.MiscApi;
+import kagaz.software.common.enumeration.ResourceWeight;
 import kagaz.software.common.model.api.GeneralFile;
+import kagaz.software.common.model.tool.ToolFormat;
+import kagaz.software.common.model.tool.ToolIO;
 import kagaz.software.common.util.ExceptionUtils;
 
 @MiscApi
@@ -26,7 +29,9 @@ public class ValidateEInvoiceController {
 
     @AutoJobPostMapping(
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
-            value = "/validate-einvoice")
+            value = "/validate-einvoice",
+            resourceWeight = ResourceWeight.SMALL_WEIGHT)
+    @ToolIO(accepts = ToolFormat.XML, produces = ToolFormat.JSON)
     @Operation(
             summary = "Validate an EN 16931 e-invoice (UN/CEFACT CII XML)",
             description =
