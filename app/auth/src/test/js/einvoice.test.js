@@ -71,3 +71,17 @@ test('hybrid PDF carries the XML and it can be read back', async () => {
   assert.ok(raw.includes('/AFRelationship') && raw.includes('/Data'), 'AFRelationship Data present');
   assert.strictEqual(await E.extractXml(visual), null);
 });
+
+test('createHybrid output carries the PDF/A-3b structures and embedded fonts', async () => {
+  const fs = require('node:fs');
+  const vendor = path.resolve(__dirname, '../../main/resources/static/kagaz-auth/vendor');
+  const fontkit = require(path.join(vendor, 'fontkit.umd.min.js'));
+  global.fontkit = fontkit;
+  const fonts = {regular: fs.readFileSync(path.join(vendor, 'DejaVuSans.ttf')), bold: fs.readFileSync(path.join(vendor, 'DejaVuSans-Bold.ttf'))};
+  const pdf = await E.createHybrid(E.buildXml(input()), fonts);
+  const raw = Buffer.from(pdf).toString('latin1');
+  for (const marker of ['/OutputIntents', '/GTS_PDFA1', '/AF', '/FontFile2', '<pdfaid:part>3</pdfaid:part>', '<pdfaid:conformance>B</pdfaid:conformance>']) {
+    assert.ok(raw.includes(marker), 'missing ' + marker);
+  }
+  assert.ok(await E.extractXml(pdf), 'XML still extractable');
+});

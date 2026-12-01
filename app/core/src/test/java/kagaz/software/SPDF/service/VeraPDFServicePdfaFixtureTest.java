@@ -31,6 +31,7 @@ class VeraPDFServicePdfaFixtureTest {
 
     private static final String VALID_1B = "valid-pdfa-1b.pdf";
     private static final String VALID_2B = "valid-pdfa-2b.pdf";
+    private static final String EINVOICE_3B = "valid-einvoice-pdfa-3b.pdf";
     private static final String DECLARED_BUT_INVALID_1B = "declared-pdfa-1b-no-outputintent.pdf";
 
     private VeraPDFService service;
@@ -116,6 +117,18 @@ class VeraPDFServicePdfaFixtureTest {
         assertTrue(
                 messages(result).contains("OutputIntent"),
                 "Expected the missing OutputIntent to be reported, got: " + messages(result));
+    }
+
+    // Produced by the browser e-invoice tool (einvoice.js createHybrid): embedded fonts, sRGB
+    // OutputIntent, Factur-X XMP and a factur-x.xml attachment.
+    @Test
+    void validatePDF_browserGeneratedEinvoice_isCompliantPdfa3b() throws Exception {
+        PDFVerificationResult result = onlyResult(fixture(EINVOICE_3B));
+
+        assertEquals("3b", result.getStandard());
+        assertTrue(result.isDeclaredPdfa());
+        assertTrue(result.isCompliant(), () -> "Unexpected failures: " + messages(result));
+        assertEquals(0, result.getTotalFailures());
     }
 
     @Test

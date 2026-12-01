@@ -43,15 +43,21 @@
   $('cxml').addEventListener('click', function () {
     run('cmsg', function () { var inv = formInvoice(); save(new Blob([E.buildXml(inv)], {type: 'application/xml'}), safe(inv.number) + '.xml'); });
   });
+  function fetchBytes(path) {
+    return fetch(path).then(function (r) { if (!r.ok) { throw new Error('Could not load font ' + path); } return r.arrayBuffer(); }).then(function (b) { return new Uint8Array(b); });
+  }
+  function loadFonts() {
+    return Promise.all([fetchBytes('kagaz-auth/vendor/DejaVuSans.ttf'), fetchBytes('kagaz-auth/vendor/DejaVuSans-Bold.ttf')]).then(function (f) { return {regular: f[0], bold: f[1]}; });
+  }
   $('cgo').addEventListener('click', function () {
     run('cmsg', function () {
       var inv = formInvoice(), xml = E.buildXml(inv), own = document.querySelector('input[name=base]:checked').value === 'own';
-      var base;
+      var made;
       if (own) {
         if (!$('own').files.length) { throw new Error('Choose your invoice PDF, or switch to "Create a PDF invoice for me".'); }
-        base = bytesOf($('own').files[0]);
-      } else { base = E.renderPdf(E.parseInvoice(xml)); }
-      return Promise.resolve(base).then(function (pdf) { return E.attachXml(pdf, xml); }).then(function (out) {
+        made = bytesOf($('own').files[0]).then(function (pdf) { return E.attachXml(pdf, xml); });
+      } else { made = loadFonts().then(function (fonts) { return E.createHybrid(xml, fonts); }); }
+      return made.then(function (out) {
         save(new Blob([out], {type: 'application/pdf'}), safe(inv.number) + '_e-invoice.pdf');
       });
     });

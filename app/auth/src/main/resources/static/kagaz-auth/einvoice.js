@@ -3,18 +3,19 @@
  * back from XML or PDF, draw a readable PDF from XML, and check the EN 16931 core arithmetic and
  * mandatory fields.
  *
- * Output uses the UN/CEFACT Cross Industry Invoice syntax with the plain EN 16931 profile. It is
- * not PDF/A-3: strict ZUGFeRD or Factur-X receivers that insist on PDF/A-3 need the PDF converted
- * to PDF/A-3 first. The checks in {@link validate} are a subset of the EN 16931 business rules,
- * not the official Schematron.
+ * Output uses the UN/CEFACT Cross Industry Invoice syntax with the plain EN 16931 profile. The PDF
+ * that {@link createHybrid} draws itself is PDF/A-3b (embedded fonts, sRGB output intent, XMP
+ * identification, associated file); a PDF supplied by the user is only given the attachment and
+ * stays whatever it was. The checks in {@link validate} are a subset of the EN 16931 business
+ * rules, not the official Schematron.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory(require('./xmlmini.js'), require('./vendor/pdf-lib.min.js'));
+    module.exports = factory(require('./xmlmini.js'), require('./vendor/pdf-lib.min.js'), require('./vendor/fontkit.umd.min.js'));
   } else {
-    root.KagazEInvoice = factory(root.KagazXml, root.PDFLib);
+    root.KagazEInvoice = factory(root.KagazXml, root.PDFLib, root.fontkit);
   }
-})(typeof self !== 'undefined' ? self : this, function (Xml, PDFLib) {
+})(typeof self !== 'undefined' ? self : this, function (Xml, PDFLib, fontkit) {
   var GUIDELINE = 'urn:cen.eu:en16931:2017';
   var ATTACHMENT_NAME = 'factur-x.xml';
   var TOLERANCE = 0.011;
@@ -251,13 +252,21 @@
     return out;
   }
 
-  function latin(s) { return String(s === null || s === undefined ? '' : s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/€/g, 'EUR').replace(/[^\x20-\x7E\xA0-\xFF]/g, '?'); }
+  function latinOnly(s) { return String(s === null || s === undefined ? '' : s).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/€/g, 'EUR').replace(/[^\x20-\x7E\xA0-\xFF]/g, '?'); }
 
-  /** Readable A4 PDF of a normalised invoice. Text is limited to Latin letters. Resolves to Uint8Array. */
-  function renderPdf(inv) {
-    var P = PDFLib;
+  function printable(s) { return String(s === null || s === undefined ? '' : s).replace(/[\u0000-\u001F\u007F]/g, ' '); }
+
+  /**
+   * Readable A4 PDF of a normalised invoice. With fontBytes {regular, bold} (TrueType) the fonts
+   * are embedded and Latin, Greek and Cyrillic text is kept; without, text is limited to Latin-1.
+   * Resolves to Uint8Array.
+   */
+  function renderPdf(inv, fontBytes) {
+    var P = PDFLib, embedded = !!fontBytes, latin = embedded ? printable : latinOnly;
     return P.PDFDocument.create().then(function (doc) {
-      return Promise.all([doc.embedFont(P.StandardFonts.Helvetica), doc.embedFont(P.StandardFonts.HelveticaBold)]).then(function (fonts) {
+      if (embedded) { doc.registerFontkit(fontkit); }
+      var pair = embedded ? [doc.embedFont(fontBytes.regular, {subset: true}), doc.embedFont(fontBytes.bold, {subset: true})] : [doc.embedFont(P.StandardFonts.Helvetica), doc.embedFont(P.StandardFonts.HelveticaBold)];
+      return Promise.all(pair).then(function (fonts) {
         var f = fonts[0], b = fonts[1], W = 595, H = 842, M = 48, page = doc.addPage([W, H]), y = H - M, ink = P.rgb(0.1, 0.1, 0.1), grey = P.rgb(0.4, 0.4, 0.4);
         function draw(text, x, size, bold, color) { page.drawText(latin(text), {x: x, y: y, size: size, font: bold ? b : f, color: color || ink}); }
         function drawRight(text, xr, size, bold) { var s = latin(text), w = (bold ? b : f).widthOfTextAtSize(s, size); page.drawText(s, {x: xr - w, y: y, size: size, font: bold ? b : f, color: ink}); }
@@ -300,26 +309,107 @@
     });
   }
 
-  function xmpPacket(inv, level) {
-    var e = Xml.escape, now = new Date().toISOString();
-    return '<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>\n<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
-      '<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">' + e('Invoice ' + inv.number) + '</rdf:li></rdf:Alt></dc:title></rdf:Description>' +
-      '<rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/"><xmp:CreateDate>' + now + '</xmp:CreateDate><xmp:ModifyDate>' + now + '</xmp:ModifyDate></rdf:Description>' +
-      '<rdf:Description rdf:about="" xmlns:fx="urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#"><fx:DocumentType>INVOICE</fx:DocumentType><fx:DocumentFileName>' + ATTACHMENT_NAME + '</fx:DocumentFileName><fx:Version>1.0</fx:Version><fx:ConformanceLevel>' + level + '</fx:ConformanceLevel></rdf:Description>' +
+  function fxProperty(name, description) {
+    return '<rdf:li rdf:parseType="Resource"><pdfaProperty:name>' + name + '</pdfaProperty:name><pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category><pdfaProperty:description>' + description + '</pdfaProperty:description></rdf:li>';
+  }
+
+  /** XMP packet; with pdfa it also carries the PDF/A-3b identification and the extension schema that declares the fx properties. */
+  function xmpPacket(inv, level, when, pdfa) {
+    var e = Xml.escape, now = when.toISOString().replace(/\.\d+Z$/, 'Z');
+    var x = '<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>\n<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">';
+    if (pdfa) { x += '<rdf:Description rdf:about="" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/"><pdfaid:part>3</pdfaid:part><pdfaid:conformance>B</pdfaid:conformance></rdf:Description>'; }
+    x += '<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">' + e('Invoice ' + inv.number) + '</rdf:li></rdf:Alt></dc:title></rdf:Description>' +
+      '<rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/"><xmp:CreatorTool>Kagaz Studio</xmp:CreatorTool><xmp:CreateDate>' + now + '</xmp:CreateDate><xmp:ModifyDate>' + now + '</xmp:ModifyDate></rdf:Description>' +
+      '<rdf:Description rdf:about="" xmlns:pdf="http://ns.adobe.com/pdf/1.3/"><pdf:Producer>Kagaz Studio</pdf:Producer></rdf:Description>';
+    if (pdfa) {
+      x += '<rdf:Description rdf:about="" xmlns:pdfaExtension="http://www.aiim.org/pdfa/ns/extension/" xmlns:pdfaSchema="http://www.aiim.org/pdfa/ns/schema#" xmlns:pdfaProperty="http://www.aiim.org/pdfa/ns/property#">' +
+        '<pdfaExtension:schemas><rdf:Bag><rdf:li rdf:parseType="Resource"><pdfaSchema:schema>Factur-X PDFA Extension Schema</pdfaSchema:schema>' +
+        '<pdfaSchema:namespaceURI>urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#</pdfaSchema:namespaceURI><pdfaSchema:prefix>fx</pdfaSchema:prefix>' +
+        '<pdfaSchema:property><rdf:Seq>' + fxProperty('DocumentFileName', 'name of the embedded XML invoice file') + fxProperty('DocumentType', 'INVOICE') + fxProperty('Version', 'The actual version of the Factur-X XML schema') + fxProperty('ConformanceLevel', 'The conformance level of the embedded Factur-X data') +
+        '</rdf:Seq></pdfaSchema:property></rdf:li></rdf:Bag></pdfaExtension:schemas></rdf:Description>';
+    }
+    return x + '<rdf:Description rdf:about="" xmlns:fx="urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#"><fx:DocumentType>INVOICE</fx:DocumentType><fx:DocumentFileName>' + ATTACHMENT_NAME + '</fx:DocumentFileName><fx:Version>1.0</fx:Version><fx:ConformanceLevel>' + level + '</fx:ConformanceLevel></rdf:Description>' +
       '</rdf:RDF></x:xmpmeta>\n<?xpacket end="w"?>';
   }
 
-  /** Embeds the invoice XML in a PDF as factur-x.xml (AFRelationship Data) with Factur-X XMP metadata. Resolves to Uint8Array. */
-  function attachXml(pdfBytes, xml) {
-    var P = PDFLib, inv = parseInvoice(xml), enc = new TextEncoder();
-    return P.PDFDocument.load(pdfBytes, {ignoreEncryption: false}).then(function (doc) {
-      return doc.attach(enc.encode(xml), ATTACHMENT_NAME, {mimeType: 'text/xml', description: 'Factur-X Invoice', creationDate: new Date(), modificationDate: new Date(), afRelationship: P.AFRelationship.Data}).then(function () {
-        var meta = doc.context.stream(enc.encode(xmpPacket(inv, 'EN 16931')), {Type: 'Metadata', Subtype: 'XML'});
-        doc.catalog.set(P.PDFName.of('Metadata'), doc.context.register(meta));
-        doc.setTitle('Invoice ' + inv.number);
-        return doc.save({useObjectStreams: false});
-      });
+  /** Minimal sRGB (IEC 61966-2.1 primaries and curve) ICC v2 display profile, written out here so no third-party profile is bundled. */
+  function srgbProfile() {
+    function fixed(v) { return Math.round(v * 65536); }
+    function tag(sig) { return Array.prototype.map.call(sig, function (c) { return c.charCodeAt(0); }); }
+    var chunks = {}, order = ['desc', 'cprt', 'wtpt', 'rXYZ', 'gXYZ', 'bXYZ', 'rTRC'];
+    function u32(v) { return [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255]; }
+    function xyz(x, y, z) { return [].concat(tag('XYZ '), u32(0), u32(fixed(x)), u32(fixed(y)), u32(fixed(z))); }
+    function ascii(text) { return Array.prototype.map.call(text, function (c) { return c.charCodeAt(0); }).concat([0]); }
+    var desc = ascii('sRGB'), copyright = ascii('Public domain');
+    chunks.desc = [].concat(tag('desc'), u32(0), u32(desc.length), desc, u32(0), u32(0), [0, 0], [0], new Array(67).fill(0));
+    chunks.cprt = [].concat(tag('text'), u32(0), copyright);
+    chunks.wtpt = xyz(0.9642, 1.0, 0.8249);
+    chunks.rXYZ = xyz(0.43607, 0.22249, 0.01392);
+    chunks.gXYZ = xyz(0.38515, 0.71687, 0.09708);
+    chunks.bXYZ = xyz(0.14307, 0.06061, 0.71410);
+    var curve = [].concat(tag('curv'), u32(0), u32(1024));
+    for (var i = 0; i < 1024; i++) {
+      var c = i / 1023, lin = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4), v = Math.round(lin * 65535);
+      curve.push((v >> 8) & 255, v & 255);
+    }
+    chunks.rTRC = curve;
+    var count = 9, offset = 128 + 4 + count * 12, entries = [], body = [], where = {};
+    order.forEach(function (name) {
+      var data = chunks[name]; where[name] = offset + body.length;
+      body = body.concat(data); while (body.length % 4) { body.push(0); }
     });
+    ['desc', 'cprt', 'wtpt', 'rXYZ', 'gXYZ', 'bXYZ', 'rTRC', 'gTRC', 'bTRC'].forEach(function (name) {
+      var src = /TRC$/.test(name) ? 'rTRC' : name, len = chunks[src].length;
+      entries = entries.concat(tag(name), u32(where[src]), u32(len));
+    });
+    var size = offset + body.length, header = new Array(128).fill(0);
+    function put(at, bytes) { for (var k = 0; k < bytes.length; k++) { header[at + k] = bytes[k]; } }
+    put(0, u32(size)); put(8, [2, 0x10, 0, 0]); put(12, tag('mntr')); put(16, tag('RGB ')); put(20, tag('XYZ '));
+    put(24, [0x07, 0xE0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0]); put(36, tag('acsp'));
+    put(68, u32(fixed(0.9642))); put(72, u32(fixed(1.0))); put(76, u32(fixed(0.8249)));
+    return new Uint8Array([].concat(header, u32(count), entries, body));
+  }
+
+  function randomHex(bytes) {
+    var a = new Uint8Array(bytes); crypto.getRandomValues(a);
+    return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+
+  /** Associated-files array and PDF/A-3 colour/ID requirements for a document that already carries the attachment. */
+  function makePdfa3(doc, inv, when) {
+    var P = PDFLib, ctx = doc.context;
+    var profile = ctx.stream(srgbProfile(), {N: 3});
+    var intent = ctx.obj({Type: 'OutputIntent', S: 'GTS_PDFA1', OutputConditionIdentifier: P.PDFString.of('sRGB'), Info: P.PDFString.of('sRGB IEC61966-2.1'), DestOutputProfile: ctx.register(profile)});
+    doc.catalog.set(P.PDFName.of('OutputIntents'), ctx.obj([ctx.register(intent)]));
+    var id = P.PDFHexString.of(randomHex(16));
+    ctx.trailerInfo.ID = ctx.obj([id, id]);
+    doc.setProducer('Kagaz Studio'); doc.setCreator('Kagaz Studio'); doc.setCreationDate(when); doc.setModificationDate(when);
+  }
+
+  function attachWith(doc, xml, inv, pdfa) {
+    var P = PDFLib, enc = new TextEncoder(), when = new Date(Math.floor(Date.now() / 1000) * 1000);
+    return doc.attach(enc.encode(xml), ATTACHMENT_NAME, {mimeType: 'text/xml', description: 'Factur-X Invoice', creationDate: when, modificationDate: when, afRelationship: P.AFRelationship.Data}).then(function () {
+      return doc.flush();
+    }).then(function () {
+      var ctx = doc.context, names = doc.catalog.lookup(P.PDFName.of('Names')), ef = names.lookup(P.PDFName.of('EmbeddedFiles')), list = ef.lookup(P.PDFName.of('Names'));
+      doc.catalog.set(P.PDFName.of('AF'), ctx.obj([list.get(1)]));
+      var meta = ctx.stream(enc.encode(xmpPacket(inv, 'EN 16931', when, pdfa)), {Type: 'Metadata', Subtype: 'XML'});
+      doc.catalog.set(P.PDFName.of('Metadata'), ctx.register(meta));
+      doc.setTitle('Invoice ' + inv.number);
+      if (pdfa) { makePdfa3(doc, inv, when); }
+      return doc.save({useObjectStreams: false});
+    });
+  }
+
+  /** Embeds the invoice XML in a PDF as factur-x.xml (AFRelationship Data) with Factur-X XMP metadata. The PDF keeps whatever conformance it had. Resolves to Uint8Array. */
+  function attachXml(pdfBytes, xml) {
+    return PDFLib.PDFDocument.load(pdfBytes, {ignoreEncryption: false}).then(function (doc) { return attachWith(doc, xml, parseInvoice(xml), false); });
+  }
+
+  /** Draws the invoice with embedded fonts and attaches the XML, as PDF/A-3b. fontBytes is {regular, bold}. Resolves to Uint8Array. */
+  function createHybrid(xml, fontBytes) {
+    var inv = parseInvoice(xml);
+    return renderPdf(inv, fontBytes).then(function (pdf) { return PDFLib.PDFDocument.load(pdf); }).then(function (doc) { return attachWith(doc, xml, inv, true); });
   }
 
   /** All embedded files of a PDF as [{name, bytes}]. */
@@ -360,5 +450,5 @@
     });
   }
 
-  return {buildXml: buildXml, parseInvoice: parseInvoice, validate: validate, renderPdf: renderPdf, attachXml: attachXml, extractXml: extractXml, embeddedFiles: embeddedFiles, compute: compute, checkInput: checkInput, ATTACHMENT_NAME: ATTACHMENT_NAME};
+  return {buildXml: buildXml, parseInvoice: parseInvoice, validate: validate, renderPdf: renderPdf, attachXml: attachXml, createHybrid: createHybrid, srgbProfile: srgbProfile, extractXml: extractXml, embeddedFiles: embeddedFiles, compute: compute, checkInput: checkInput, ATTACHMENT_NAME: ATTACHMENT_NAME};
 });

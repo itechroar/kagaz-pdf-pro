@@ -31,7 +31,7 @@
     var P = PDFLib;
     return P.PDFDocument.create().then(function (doc) {
       if (fontBytes) { doc.registerFontkit(fontkit); }
-      var embedded = fontBytes ? doc.embedFont(fontBytes, {subset: false}) : doc.embedFont(P.StandardFonts.Helvetica);
+      var embedded = fontBytes ? doc.embedFont(fontBytes, {subset: true}) : doc.embedFont(P.StandardFonts.Helvetica);
       return embedded.then(function (font) {
         var W = 595, H = 842, M = 56, size = 11, lh = 15, page = doc.addPage([W, H]), y = H - M;
         if (title) { doc.setTitle(title); }
