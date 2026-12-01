@@ -119,7 +119,7 @@
           msg.textContent = 'Drawing page ' + (i + 1) + ' of ' + model.pages.length + '…';
           return KagazOfd.renderPage(model, page, 150).then(function (canvas) {
             return canvasBlob(canvas, 'image/jpeg').then(function (blob) { return blob.arrayBuffer(); }).then(function (buf) {
-              images.push({type: 'jpg', bytes: new Uint8Array(buf), widthMm: page.width, heightMm: page.height});
+              images.push({type: 'jpg', bytes: new Uint8Array(buf), widthMm: page.width, heightMm: page.height, textRuns: KagazOfd.textRuns(page)});
             });
           });
         });

@@ -108,6 +108,8 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
       fonts-noto-core fonts-noto-mono fonts-noto-extra \
       fonts-noto-cjk poppler-data \
       fonts-freefont-ttf fonts-terminus \
+      # Publisher (PUB) import: LibreOffice Draw + libmspub
+      libreoffice-draw libreoffice-java-common- libmspub-0.1-1 \
       # Python runtime
       python3 python3-packaging \
       libxml2 libxslt1.1 \

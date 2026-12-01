@@ -58,6 +58,69 @@
   function udfToPdf(bytes, name, fontBytes) { return textToPdf(udfText(bytes), name, fontBytes); }
 
   /** One JPEG or PNG per page. The page is widthMm x heightMm when given, else the image's pixel size. Resolves to Uint8Array. */
+  var hiddenFonts = typeof WeakMap === 'function' ? new WeakMap() : null;
+
+  function hex4(n) { return ('0000' + n.toString(16).toUpperCase()).slice(-4); }
+  function utf16hex(cp) {
+    if (cp > 0xFFFF) { cp -= 0x10000; return hex4(0xD800 + (cp >> 10)) + hex4(0xDC00 + (cp & 0x3FF)); }
+    return hex4(cp);
+  }
+
+  /**
+   * A Type0 font with no glyph outlines whose ToUnicode map gives every code the character it
+   * stands for. Text drawn with it in render mode 3 is invisible but selectable and searchable,
+   * and needs no font file, so any script works. cids maps code point -> code, filled as runs are added.
+   */
+  function hiddenFont(doc) {
+    var held = hiddenFonts && hiddenFonts.get(doc);
+    if (held) { return held; }
+    var ctx = doc.context, P = PDFLib, cids = {}, order = [];
+    var font = {ref: null, ctx: ctx, cids: cids, order: order, finish: null};
+    var fontRef = ctx.nextRef();
+    var descRef = ctx.register(ctx.obj({Type: 'FontDescriptor', FontName: 'KagazHidden', Flags: 4, FontBBox: [0, -200, 1000, 800], ItalicAngle: 0, Ascent: 800, Descent: -200, CapHeight: 700, StemV: 80}));
+    var cidRef = ctx.register(ctx.obj({Type: 'Font', Subtype: 'CIDFontType2', BaseFont: 'KagazHidden', CIDSystemInfo: {Registry: P.PDFString.of('Adobe'), Ordering: P.PDFString.of('Identity'), Supplement: 0}, FontDescriptor: descRef, DW: 1000, CIDToGIDMap: 'Identity'}));
+    font.ref = fontRef;
+    font.finish = function () {
+      var lines = [], i;
+      for (i = 0; i < order.length; i += 100) {
+        var chunk = order.slice(i, i + 100);
+        lines.push(chunk.length + ' beginbfchar');
+        chunk.forEach(function (cp) { lines.push('<' + hex4(cids[cp]) + '> <' + utf16hex(cp) + '>'); });
+        lines.push('endbfchar');
+      }
+      var cmap = '/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def /CMapName /Adobe-Identity-UCS def /CMapType 2 def 1 begincodespacerange <0000> <FFFF> endcodespacerange\n' + lines.join('\n') + '\nendcmap CMapName currentdict /CMap defineresource pop end end';
+      var toUni = ctx.register(ctx.stream(cmap));
+      ctx.assign(fontRef, ctx.obj({Type: 'Font', Subtype: 'Type0', BaseFont: 'KagazHidden', Encoding: 'Identity-H', DescendantFonts: [cidRef], ToUnicode: toUni}));
+    };
+    if (hiddenFonts) { hiddenFonts.set(doc, font); }
+    return font;
+  }
+
+  /** Adds invisible, selectable text to a page. runs are in millimetres from the top-left; k converts them to points. */
+  function addHiddenText(doc, page, runs, k) {
+    var P = PDFLib, font = hiddenFont(doc), height = page.getHeight(), ops = ['q', 'BT', '3 Tr'];
+    runs.forEach(function (r) {
+      var codes = '', n = 0;
+      Array.from(r.text).forEach(function (ch) {
+        var cp = ch.codePointAt(0);
+        if (font.cids[cp] === undefined) { if (font.order.length >= 65535) { return; } font.order.push(cp); font.cids[cp] = font.order.length; }
+        codes += hex4(font.cids[cp]); n++;
+      });
+      var size = Math.max(1, r.size * k);
+      if (!n) { return; }
+      var scale = Math.max(1, Math.min(1000, (r.width * k) / (n * size) * 100));
+      ops.push('/KH ' + size.toFixed(2) + ' Tf ' + scale.toFixed(1) + ' Tz 1 0 0 1 ' + (r.x * k).toFixed(2) + ' ' + (height - r.y * k).toFixed(2) + ' Tm <' + codes + '> Tj');
+    });
+    ops.push('ET', 'Q');
+    var res = page.node.Resources() || doc.context.obj({}), fonts = res.lookupMaybe(P.PDFName.of('Font'), P.PDFDict);
+    if (!fonts) { fonts = doc.context.obj({}); res.set(P.PDFName.of('Font'), fonts); }
+    fonts.set(P.PDFName.of('KH'), font.ref);
+    page.node.set(P.PDFName.of('Resources'), res);
+    var stream = doc.context.register(doc.context.stream(ops.join('\n')));
+    page.node.addContentStream(stream);
+    font.used = true;
+  }
+
   function imagesToPdf(images) {
     var P = PDFLib;
     return P.PDFDocument.create().then(function (doc) {
@@ -66,9 +129,10 @@
           return (img.type === 'png' ? doc.embedPng(img.bytes) : doc.embedJpg(img.bytes)).then(function (e) {
             var w = img.widthMm ? img.widthMm * 72 / 25.4 : e.width, h = img.heightMm ? img.heightMm * 72 / 25.4 : e.height;
             var page = doc.addPage([w, h]); page.drawImage(e, {x: 0, y: 0, width: w, height: h});
+            if (img.textRuns && img.textRuns.length) { addHiddenText(doc, page, img.textRuns, 72 / 25.4); }
           });
         });
-      }, Promise.resolve()).then(function () { return doc.save(); });
+      }, Promise.resolve()).then(function () { var held = hiddenFonts && hiddenFonts.get(doc); if (held && held.used) { held.finish(); } return doc.save(); });
     });
   }
 

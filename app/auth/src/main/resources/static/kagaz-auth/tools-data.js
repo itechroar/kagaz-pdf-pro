@@ -1,9 +1,9 @@
 window.KAGAZ_TOOLS = (function () {
   // s: a = own tool in the app, c = done with the Convert tool, p = not built yet.
   var A = 'a', C = 'c', P = 'p';
-  var NOT_TO = ['Publisher', 'PUB'];
+  var NOT_TO = [];
   var NOT_FROM = [];
-  var OWN_TO = {HEIC: 'Convert files', UDF: 'Convert files', OFD: 'Convert files (basic)', PS: 'Convert files'};
+  var OWN_TO = {HEIC: 'Convert files', UDF: 'Convert files', OFD: 'Convert files', PS: 'Convert files', PUB: 'Convert files', Publisher: 'Convert files'};
   var OWN_FROM = {SVG: 'Convert files', ODS: 'Convert files'};
   var CATS = [
     ['Frequently used', [['Merge PDF', A], ['Split PDF', A], ['Compress PDF', A], ['Compress to size (KB / MB)', A], ['Edit PDF', A], ['Sign PDF', A], ['PDF converter', C], ['Images to PDF', C], ['PDF to images', C]]],

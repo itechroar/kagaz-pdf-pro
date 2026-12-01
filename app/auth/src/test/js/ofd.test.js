@@ -59,3 +59,19 @@ test('template pages, PageBlock nesting, case-mismatched paths and vertical glyp
 });
 
 module.exports = {sample};
+
+test('seal pictures are placed on their page and text runs are positioned', () => {
+  const fs = require('node:fs');
+  const real = path.resolve('/home/claude/ofdrw/ofdrw/ofdrw-converter/src/test/resources/zsbk.ofd');
+  const png = new Uint8Array([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82]);
+  const asn1 = new Uint8Array([0x30, 0x82, 0x01, 0x00, ...png, 0x05, 0x00]);
+  assert.deepStrictEqual(Array.from(O.sealPicture(asn1)), Array.from(png));
+  assert.strictEqual(O.sealPicture(new Uint8Array([1, 2, 3])), null);
+  const runs = O.textRuns({objects: [{type: 'text', box: [10, 20, 50, 5], ctm: null, size: 4, codes: [{x: 1, y: 3, deltaX: '4 4', text: 'abc'}]}, {type: 'path'}]});
+  assert.strictEqual(runs.length, 1);
+  assert.deepStrictEqual([runs[0].text, runs[0].x, runs[0].y, runs[0].size, runs[0].width], ['abc', 11, 23, 4, 12]);
+  if (fs.existsSync(real)) {
+    const model = O.parse(new Uint8Array(fs.readFileSync(real)));
+    assert.ok(model.pages.some((p) => p.objects.some((o) => String(o.resource).startsWith('seal:'))), 'real file keeps its seals');
+  }
+});

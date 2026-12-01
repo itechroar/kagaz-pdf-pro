@@ -56,6 +56,7 @@ public class ExternalAppDepConfig {
 
         Map<String, List<String>> tmp = new HashMap<>();
         tmp.put("gs", List.of("Ghostscript"));
+        tmp.put("soffice", List.of("LibreOffice"));
         tmp.put(ocrMyPdfPath, List.of("OCRmyPDF"));
         tmp.put("qpdf", List.of("qpdf"));
         tmp.put("tesseract", List.of("tesseract"));

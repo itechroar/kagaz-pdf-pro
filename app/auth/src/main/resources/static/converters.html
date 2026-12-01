@@ -21,9 +21,17 @@
 <label for="uf">UDF document</label><input id="uf" type="file" accept=".udf">
 <button id="ugo" type="button">Convert to PDF</button><div class="err" id="umsg" role="alert"></div>
 <p class="hint">Keeps the text only; fonts, tables and images from the UDF are not carried over. Latin, Turkish, Cyrillic and Greek letters are kept; Chinese, Japanese, Korean and Arabic are not supported.</p></div>
-<div class="card"><h1>OFD to PDF (basic)</h1>
+<div class="card"><h1>OFD to PDF</h1>
 <label for="ff">OFD document</label><input id="ff" type="file" accept=".ofd">
 <button id="fgo" type="button">Convert to PDF</button><div class="err" id="fmsg" role="alert"></div>
-<p class="hint">Draws text, shapes, templates and images, and was checked against real invoices and documents from several OFD makers. Digital stamps, annotations, JBIG2 images (some QR codes) and embedded fonts are not supported, and pages become pictures, so text in the PDF cannot be selected.</p></div>
+<p class="hint">Draws text, shapes, templates and images, and was checked against real invoices and documents from several OFD makers. Seal pictures are drawn where they were placed, but signatures are not checked. Text is searchable and selectable (an invisible layer over the page picture). Annotations, JBIG2 images (some QR codes) and embedded fonts are not supported, and the page itself is still a picture.</p></div>
+<div class="card" data-server="1"><h1>PostScript (PS, EPS) to PDF</h1>
+<label for="psf">PS or EPS file</label><input id="psf" type="file" accept=".ps,.eps">
+<button id="psgo" type="button">Convert to PDF</button><div class="err" id="psmsg" role="alert"></div>
+<p class="hint">Runs on the Kagaz server with Ghostscript in its restricted mode, so it needs the server and does not work offline.</p></div>
+<div class="card" data-server="1"><h1>Publisher (PUB) to PDF</h1>
+<label for="pubf">PUB file</label><input id="pubf" type="file" accept=".pub">
+<button id="pubgo" type="button">Convert to PDF</button><div class="err" id="pubmsg" role="alert"></div>
+<p class="hint">Runs on the Kagaz server with LibreOffice Draw. Layout depends on its Publisher reader, so complex designs can come out different from Publisher; check the result. Needs the server and does not work offline.</p></div>
 </main>
-<script src="/kagaz-auth/session.js"></script><script src="/kagaz-auth/vendor/fflate.js"></script><script src="/kagaz-auth/vendor/fontkit.umd.min.js"></script><script src="/kagaz-auth/vendor/pdf-lib.min.js"></script><script src="/kagaz-auth/vendor/pdf.min.js"></script><script src="/kagaz-auth/vendor/libheif-bundle.js"></script><script src="/kagaz-auth/xmlmini.js"></script><script src="/kagaz-auth/converters.js"></script><script src="/kagaz-auth/ofd.js"></script><script src="/kagaz-auth/converters-page.js"></script><script src="/kagaz-auth/toolsnav.js"></script></body></html>
+<script src="/kagaz-auth/session.js"></script><script src="/kagaz-auth/server-convert.js"></script><script src="/kagaz-auth/vendor/fflate.js"></script><script src="/kagaz-auth/vendor/fontkit.umd.min.js"></script><script src="/kagaz-auth/vendor/pdf-lib.min.js"></script><script src="/kagaz-auth/vendor/pdf.min.js"></script><script src="/kagaz-auth/vendor/libheif-bundle.js"></script><script src="/kagaz-auth/xmlmini.js"></script><script src="/kagaz-auth/converters.js"></script><script src="/kagaz-auth/ofd.js"></script><script src="/kagaz-auth/converters-page.js"></script><script src="/kagaz-auth/toolsnav.js"></script></body></html>

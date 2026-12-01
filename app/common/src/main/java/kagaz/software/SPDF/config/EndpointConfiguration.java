@@ -380,6 +380,7 @@ public class EndpointConfiguration {
         addEndpointToGroup("Convert", "pdf-to-ua");
         addEndpointToGroup("Convert", "file-to-pdf");
         addEndpointToGroup("Convert", "ps-to-pdf");
+        addEndpointToGroup("Convert", "pub-to-pdf");
         addEndpointToGroup("Convert", "pdf-to-word");
         addEndpointToGroup("Convert", "pdf-to-presentation");
         addEndpointToGroup("Convert", "pdf-to-text");
@@ -570,6 +571,7 @@ public class EndpointConfiguration {
         addEndpointToGroup("Ghostscript", "replace-invert-pdf");
         addEndpointToGroup("Ghostscript", "scanner-effect");
         addEndpointToGroup("Ghostscript", "ps-to-pdf");
+        addEndpointToGroup("LibreOffice", "pub-to-pdf");
 
         /* tesseract */
         addEndpointToGroup("tesseract", "ocr-pdf");

@@ -61,3 +61,10 @@ test('Turkish and Greek letters survive when a font is supplied', async () => {
   const plain = await C.udfToPdf(udf('Çalışma'), 'doc');
   assert.ok(pdf.length > 0 && plain.length > 0);
 });
+
+test('imagesToPdf adds an invisible text layer that maps back to the original characters', async () => {
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  const out = await C.imagesToPdf([{type: 'png', bytes: png, widthMm: 210, heightMm: 297, textRuns: [{text: '中华ABC', x: 20, y: 30, size: 5, width: 25}]}]);
+  const raw = Buffer.from(out).toString('latin1');
+  assert.ok(raw.includes('3 Tr') && raw.includes('<4E2D>'), 'render mode 3 text and a code-to-character map');
+});

@@ -2,7 +2,7 @@
  * Basic OFD (GB/T 33190, the Chinese open fixed-layout format) reader that draws pages to canvases
  * for PDF export. Handles page size, template pages, text with per-glyph spacing in both
  * directions, paths (lines, curves, fills, strokes), object transforms and embedded images the
- * browser can decode (JPEG, PNG, BMP; not JBIG2). Not handled: annotations and stamps, clipping,
+ * browser can decode (JPEG, PNG, BMP; not JBIG2). Seal pictures are drawn where their stamp is placed (signatures are not verified). Not handled: annotations, clipping,
  * gradients and patterns, and embedded fonts, so text uses whichever system font matches by name.
  */
 (function (root, factory) {
@@ -59,6 +59,61 @@
     return objs;
   }
 
+  /** The picture inside a seal (.esl is ASN.1 around an embedded PNG or JPEG). Null when none is found. */
+  function sealPicture(d) {
+    function find(sig, from) { outer: for (var i = from || 0; i <= d.length - sig.length; i++) { for (var j = 0; j < sig.length; j++) { if (d[i + j] !== sig[j]) { continue outer; } } return i; } return -1; }
+    var png = find([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+    if (png >= 0) { var end = find([0x49, 0x45, 0x4E, 0x44], png); if (end >= 0) { return d.subarray(png, end + 8); } }
+    var jpg = find([0xFF, 0xD8, 0xFF]);
+    if (jpg >= 0) { for (var k = d.length - 2; k > jpg; k--) { if (d[k] === 0xFF && d[k + 1] === 0xD9) { return d.subarray(jpg, k + 2); } } }
+    return null;
+  }
+
+  /** Draws each signature's seal picture where its StampAnnot says (Signs/Signatures.xml). Signatures are not verified. */
+  function addSeals(pages, images, has, get, text) {
+    var index = 'Doc_0/Signs/Signatures.xml';
+    if (!has(index)) { return; }
+    var n = 0;
+    try {
+      Xml.all(Xml.parse(text(index)), 'Signature').forEach(function (sig) {
+        var loc = String(sig.attrs.BaseLoc || '').replace(/^\//, '');
+        if (!has(loc)) { return; }
+        var doc = Xml.parse(text(loc)), seal = Xml.text(doc, 'SignedInfo/Seal/BaseLoc').trim().replace(/^\//, '');
+        if (!seal || !has(seal)) { return; }
+        var pic = sealPicture(get(seal));
+        if (!pic) { return; }
+        Xml.all(Xml.find(doc, 'SignedInfo'), 'StampAnnot').forEach(function (a) {
+          var b = box(a.attrs.Boundary);
+          pages.forEach(function (pg) {
+            if (b && String(pg.id) === String(a.attrs.PageRef)) {
+              var key = 'seal:' + (n++); images[key] = pic;
+              pg.objects.push({type: 'image', box: b, ctm: null, resource: key});
+            }
+          });
+        });
+      });
+    } catch (e) { /* a malformed signature part must not stop the page content converting */ }
+  }
+
+  /**
+   * Text runs of a page for an invisible text layer: [{text, x, y, size, width}] in millimetres,
+   * x from the left and y of the baseline from the top. Rotated text is placed unrotated.
+   */
+  function textRuns(page) {
+    var runs = [];
+    page.objects.forEach(function (o) {
+      if (o.type !== 'text') { return; }
+      var m = o.ctm || [1, 0, 0, 1, 0, 0];
+      o.codes.forEach(function (c) {
+        var chars = Array.from(c.text || ''); if (!chars.length) { return; }
+        var dx = advances(c.deltaX, chars.length), width = 0;
+        if (dx) { for (var i = 0; i < chars.length - 1; i++) { width += i < dx.length ? dx[i] : 0; } width += o.size; } else { width = chars.length * o.size; }
+        runs.push({text: c.text, x: o.box[0] + m[0] * c.x + m[2] * c.y + m[4], y: o.box[1] + m[1] * c.x + m[3] * c.y + m[5], size: o.size * Math.abs(m[3] || 1), width: width * Math.abs(m[0] || 1)});
+      });
+    });
+    return runs;
+  }
+
   /** Reads an OFD package. Returns {pages: [{width, height, objects}], images: {id: Uint8Array}, fonts: {id: name}} in millimetres. */
   function parse(bytes) {
     var files;
@@ -105,8 +160,9 @@
         var objs = templates[t.attrs.TemplateID] || [];
         if (t.attrs.ZOrder === 'Foreground') { above = above.concat(objs); } else { below = below.concat(objs); }
       });
-      return {width: b[2], height: b[3], objects: below.concat(layersOf(page), above)};
+      return {id: p.attrs.ID, width: b[2], height: b[3], objects: below.concat(layersOf(page), above)};
     });
+    addSeals(pages, images, has, get, text);
     if (!pages.length) { throw new Error('This OFD file has no pages.'); }
     return {pages: pages, images: images, fonts: fonts};
   }
@@ -174,5 +230,5 @@
     return chain.then(function () { return canvas; });
   }
 
-  return {parse: parse, renderPage: renderPage, advances: advances};
+  return {parse: parse, renderPage: renderPage, advances: advances, textRuns: textRuns, sealPicture: sealPicture};
 });
