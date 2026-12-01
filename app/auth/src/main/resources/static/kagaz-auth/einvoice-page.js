@@ -91,4 +91,29 @@
       });
     });
   });
+  if ($('vofficial')) { $('vofficial').addEventListener('click', function () {
+    var list = $('vlist'); list.textContent = '';
+    run('vmsg', function () {
+      if (!$('vf').files.length) { throw new Error('Choose a file first.'); }
+      return xmlOf($('vf').files[0]).then(function (x) {
+        var form = new FormData(); form.append('fileInput', new Blob([x], {type: 'application/xml'}), 'invoice.xml');
+        $('vmsg').textContent = 'Checking on the server…';
+        return fetch('/api/v1/misc/validate-einvoice', {method: 'POST', body: form, credentials: 'same-origin'});
+      }).then(function (r) {
+        if (r.status === 401) { window.kagazSession.expired(); return null; }
+        return r.text().then(function (t) {
+          var j; try { j = JSON.parse(t); } catch (e) { j = null; }
+          if (!r.ok || !j) { throw new Error((j && (j.message || j.detail)) || t.slice(0, 300) || ('Failed (' + r.status + ')')); }
+          return j;
+        });
+      }).then(function (j) {
+        if (!j) { return; }
+        $('vmsg').textContent = '';
+        var head = document.createElement('li');
+        head.textContent = 'Official EN 16931 rules: ' + (j.valid ? 'no fatal problems.' : j.errors.length + ' rule(s) failed.') + (j.warnings.length ? ' ' + j.warnings.length + ' warning(s).' : '') + ' XRechnung and Factur-X profile rules are not part of this check.';
+        list.appendChild(head);
+        j.errors.concat(j.warnings).forEach(function (f) { var li = document.createElement('li'); li.textContent = f.id + ' (' + f.flag + '): ' + f.message; list.appendChild(li); });
+      });
+    });
+  }); }
 })();

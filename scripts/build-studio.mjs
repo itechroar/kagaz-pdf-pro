@@ -44,6 +44,7 @@ function page(file) {
     html = html.slice(0, start) + html.slice(end);
   }
   html = html.replace(/<div class="card" data-server="1">[\s\S]*?<\/p><\/div>\n?/g, '');
+  html = html.replace(/ ?<button id="vofficial"[^>]*>[^<]*<\/button>/g, '');
   html = html.replace(/<script src="(?:\/)?kagaz-auth\/server-convert\.js"><\/script>/g, '');
   if (/="\/(?!\/)/.test(html)) { fail(`${file}: absolute path left after rewriting`); }
   return html.replace('</body>', '<script src="kagaz-auth/studio-register.js"></script></body>');

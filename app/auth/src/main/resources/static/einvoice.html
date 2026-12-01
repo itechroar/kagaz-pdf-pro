@@ -3,7 +3,7 @@
 <title>E-invoices · Kagaz PDF</title><link rel="stylesheet" href="/kagaz-auth/auth.css"></head>
 <body><main class="wide">
 <nav class="topnav"><b>Kagaz PDF</b><a href="/">PDF tools</a><a href="/tools.html">All tools</a><a href="/utilities.html">Utilities</a><a href="/images.html">Image tools</a><a href="/documents.html">Create documents</a><a href="/pdf-checks.html">PDF checks</a><a href="/converters.html">Convert files</a><a class="on" href="/einvoice.html">E-invoices</a><a href="/profile.html">My profile</a><span class="sp"></span><a id="adm" href="/admin-dashboard.html" hidden>Admin console</a></nav>
-<p class="hint">E-invoices are made and checked in your browser; nothing is uploaded. Output is EN 16931 (Cross Industry Invoice) XML, embedded in the PDF as factur-x.xml. PDFs created for you are PDF/A-3b (a PDF you supply keeps its own format, so it is not PDF/A-3), and the checks cover the core EN 16931 rules, not the official Schematron. Where a receiver requires certified Factur-X, ZUGFeRD or XRechnung, validate with their tool as well.</p>
+<p class="hint">E-invoices are made and checked in your browser; nothing is uploaded. Output is EN 16931 (Cross Industry Invoice) XML, embedded in the PDF as factur-x.xml. PDFs created for you are PDF/A-3b (a PDF you supply keeps its own format, so it is not PDF/A-3), and the in-browser check covers the core EN 16931 rules; the server button runs the official CEN rules (needs the server). Where a receiver requires certified Factur-X, ZUGFeRD or XRechnung, validate with their tool as well.</p>
 <div class="card"><h1>Create e-invoice</h1>
 <fieldset><legend>Seller</legend>
 <label for="sn">Name</label><input id="sn" autocomplete="organization"><label for="ss">Street</label><input id="ss"><label for="sz">Postcode</label><input id="sz"><label for="sc">City</label><input id="sc">
@@ -25,6 +25,6 @@
 <button id="xgo" type="button">Make readable PDF</button><div class="err" id="xmsg" role="alert"></div></div>
 <div class="card"><h1>Validate e-invoice</h1>
 <label for="vf">Invoice XML or e-invoice PDF</label><input id="vf" type="file" accept=".xml,application/xml,text/xml,application/pdf">
-<button id="vgo" type="button">Validate</button><div class="err" id="vmsg" role="alert"></div><ul id="vlist"></ul></div>
+<button id="vgo" type="button">Validate</button> <button id="vofficial" type="button" data-server="1">Check with the official EN 16931 rules (server)</button><div class="err" id="vmsg" role="alert"></div><ul id="vlist"></ul></div>
 </main>
 <script src="/kagaz-auth/session.js"></script><script src="/kagaz-auth/vendor/pdf-lib.min.js"></script><script src="/kagaz-auth/vendor/fontkit.umd.min.js"></script><script src="/kagaz-auth/xmlmini.js"></script><script src="/kagaz-auth/einvoice.js"></script><script src="/kagaz-auth/einvoice-page.js"></script><script src="/kagaz-auth/toolsnav.js"></script></body></html>

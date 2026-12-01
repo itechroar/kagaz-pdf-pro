@@ -53,6 +53,8 @@ dependencies {
     implementation "org.apache.pdfbox:xmpbox:$pdfboxVersion"
 
     implementation 'org.verapdf:validation-model:1.30.2'
+    // Runs the official EN 16931 validation stylesheet (XSLT 2.0), which the JDK's XSLT 1.0 engine cannot
+    implementation 'net.sf.saxon:Saxon-HE:12.5'
     // CVE-2025-66453: Explicit rhino 1.7.15 to override verapdf's 1.7.13
     implementation "org.mozilla:rhino:${rhinoVersion}"
 
