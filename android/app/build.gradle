@@ -8,6 +8,19 @@ def defaultServer(String name) {
     return v.contains('"') || v.contains('\\') ? '""' : '"' + v + '"'
 }
 
+// The offline Studio (the same tools the website's Studio ships) is built from the app's own static
+// pages and bundled as assets, so the Android app keeps working with no server and no connection.
+def studioAssets = layout.buildDirectory.dir('generated/studio-assets')
+def buildStudio = tasks.register('buildStudio', Exec) {
+    workingDir rootProject.projectDir.parentFile
+    commandLine 'node', 'scripts/build-studio.mjs', studioAssets.get().dir('studio').asFile.absolutePath
+    inputs.dir new File(rootProject.projectDir.parentFile, 'app/auth/src/main/resources/static')
+    inputs.dir new File(rootProject.projectDir.parentFile, 'website/studio-src')
+    inputs.file new File(rootProject.projectDir.parentFile, 'scripts/build-studio.mjs')
+    outputs.dir studioAssets
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn buildStudio }
+
 android {
     namespace 'com.kagazsoftware.pdf'
     compileSdk 35
@@ -55,6 +68,7 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+    sourceSets.main.assets.srcDir studioAssets.get().asFile
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = '17' }
 }
@@ -64,5 +78,6 @@ dependencies {
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'androidx.core:core-splashscreen:1.0.1'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
     testImplementation 'junit:junit:4.13.2'
 }

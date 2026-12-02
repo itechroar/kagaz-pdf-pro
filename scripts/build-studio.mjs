@@ -12,6 +12,8 @@ const out = process.argv[2] || 'website/studio';
 const hub = join('website', 'studio-src');
 
 const PAGES = [
+  ['tools.html', 'All tools'],
+  ['pdf-tools.html', 'PDF tools'],
   ['converters.html', 'Convert files'],
   ['einvoice.html', 'E-invoices'],
   ['images.html', 'Image tools'],
@@ -19,7 +21,7 @@ const PAGES = [
   ['utilities.html', 'Utilities']
 ];
 const SCRIPTS = [
-  'xmlmini.js', 'einvoice.js', 'einvoice-page.js', 'converters.js', 'converters-page.js', 'ofd.js', 'images.js', 'documents.js', 'utilities.js', 'qrcode-generator.js', 'auth.css'
+  'tools-data.js', 'tools-offline.js', 'tools-page.js', 'pdftools.js', 'pdfraster.js', 'pdf-tools-page.js', 'xmlmini.js', 'einvoice.js', 'einvoice-page.js', 'converters.js', 'converters-page.js', 'ofd.js', 'images.js', 'documents.js', 'utilities.js', 'qrcode-generator.js', 'auth.css'
 ];
 const VENDOR = ['fflate.js', 'pdf-lib.min.js', 'pdf.min.js', 'pdf.worker.min.js', 'libheif-bundle.js', 'fontkit.umd.min.js', 'DejaVuSans.ttf', 'DejaVuSans-Bold.ttf'];
 
@@ -46,6 +48,7 @@ function page(file) {
   html = html.replace(/<div class="card" data-server="1">[\s\S]*?<\/p><\/div>\n?/g, '');
   html = html.replace(/ ?<button id="vofficial"[^>]*>[^<]*<\/button>/g, '');
   html = html.replace(/<script src="(?:\/)?kagaz-auth\/server-convert\.js"><\/script>/g, '');
+  html = html.replace('<script src="kagaz-auth/tools-links.js"></script>', '<script src="kagaz-auth/studio-flag.js"></script>');
   if (/="\/(?!\/)/.test(html)) { fail(`${file}: absolute path left after rewriting`); }
   return html.replace('</body>', '<script src="kagaz-auth/studio-register.js"></script></body>');
 }
@@ -71,6 +74,8 @@ for (const [file] of PAGES) { writeFileSync(join(out, file), page(file)); }
 for (const f of readdirSync(hub)) { cpSync(join(hub, f), join(out, f)); }
 cpSync(join(hub, 'studio-register.js'), join(out, 'kagaz-auth/studio-register.js'));
 rmSync(join(out, 'studio-register.js'));
+cpSync(join(hub, 'studio-flag.js'), join(out, 'kagaz-auth/studio-flag.js'));
+rmSync(join(out, 'studio-flag.js'));
 const pdfjsWorker = readFileSync(join(out, 'kagaz-auth/vendor/pdf.worker.min.js'));
 if (!pdfjsWorker.length) { fail('pdf.js worker is empty'); }
 

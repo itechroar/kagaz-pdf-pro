@@ -43,5 +43,14 @@
             android:id="@+id/connect"
             android:layout_width="match_parent" android:layout_height="56dp"
             android:layout_marginTop="16dp" android:text="@string/connect" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/offlineOnly"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="@string/use_offline" />
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+            android:text="@string/use_offline_hint"
+            android:textAppearance="?attr/textAppearanceBodySmall" android:textColor="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 </ScrollView>

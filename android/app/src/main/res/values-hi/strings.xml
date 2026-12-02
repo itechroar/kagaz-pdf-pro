@@ -13,4 +13,10 @@
     <string name="change_server">सर्वर बदलें</string>
     <string name="reload">रीलोड</string>
     <string name="open_browser">ब्राउज़र में खोलें</string>
+    <string name="offline_tools">ऑफ़लाइन टूल</string>
+    <string name="server_tools">सर्वर टूल</string>
+    <string name="use_offline">केवल ऑफ़लाइन टूल इस्तेमाल करें</string>
+    <string name="use_offline_hint">मर्ज, स्प्लिट, साइन, कंप्रेस और बहुत कुछ इसी फ़ोन पर चलता है, बिना सर्वर और बिना इंटरनेट के।</string>
+    <string name="saved_to">%1$s को %2$s में सहेजा गया</string>
+    <string name="save_failed">फ़ाइल सहेजी नहीं जा सकी।</string>
 </resources>

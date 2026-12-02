@@ -37,6 +37,11 @@
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginTop="24dp" android:text="@string/retry" />
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/offlineTools"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="@string/offline_tools" />
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/changeServer"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"

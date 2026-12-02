@@ -15,4 +15,10 @@
     <string name="reload">Reload</string>
     <string name="open_browser">Open in browser</string>
     <string name="logo_desc">Kagaz PDF logo</string>
+    <string name="offline_tools">Offline tools</string>
+    <string name="server_tools">Server tools</string>
+    <string name="use_offline">Use offline tools only</string>
+    <string name="use_offline_hint">Merge, split, sign, compress and more run on this phone, with no server and no connection.</string>
+    <string name="saved_to">Saved %1$s to %2$s</string>
+    <string name="save_failed">The file could not be saved.</string>
 </resources>

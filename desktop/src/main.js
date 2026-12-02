@@ -156,6 +156,13 @@ function buildMenu() {
     { role: 'editMenu' },
     { role: 'viewMenu' },
     {
+      label: 'Tools',
+      submenu: [
+        { label: 'All tools', click: () => openTools('/tools.html') },
+        { label: 'Offline PDF tools', click: () => openTools('/pdf-tools.html') },
+      ],
+    },
+    {
       label: 'Account',
       submenu: [
         { label: 'Connect to a hosted server…', click: openConnectWindow },
@@ -180,6 +187,11 @@ function buildMenu() {
       : []),
     { role: 'windowMenu' },
   ]));
+}
+
+function openTools(pagePath) {
+  const origin = currentOrigin();
+  if (win && origin) win.loadURL(origin + pagePath);
 }
 
 function currentOrigin() {

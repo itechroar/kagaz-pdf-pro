@@ -62,6 +62,9 @@ class SetupActivity : AppCompatActivity() {
             }
         }
         button.setOnClickListener { connect() }
+        findViewById<View>(R.id.offlineOnly).setOnClickListener {
+            startActivity(Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_OFFLINE, true)); finish()
+        }
         input.setOnEditorActionListener { _, id, _ ->
             if (id == EditorInfo.IME_ACTION_GO) { connect(); true } else false
         }
