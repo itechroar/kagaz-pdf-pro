@@ -23,7 +23,7 @@ import jakarta.servlet.http.HttpServletResponse;
 public class SecurityHeadersFilter extends OncePerRequestFilter {
 
     static final String CSP =
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:;"
                     + " frame-ancestors 'self'; base-uri 'self'; form-action 'self'";
 
     /**
