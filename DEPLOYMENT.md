@@ -15,6 +15,15 @@ docker compose up -d          # http://localhost:8080  (login page, then the too
 
 Data (users, audit log, settings) is in the `kagaz-data` volume at `/configs`. Back it up.
 
+Fixes and new tools ship inside the image. A server started from an older image keeps running the old
+code until you pull the new source and rebuild:
+
+```bash
+git pull
+./scripts/build-docker.sh
+docker compose up -d          # recreates the container; the kagaz-data volume is kept
+```
+
 Put a TLS reverse proxy (Caddy, nginx, Traefik) in front for internet use; the session cookie and
 SSO callback should be served over HTTPS. Set `KAGAZ_AUTH_PUBLIC_URL` to that public address.
 

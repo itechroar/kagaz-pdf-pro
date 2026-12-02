@@ -1,7 +1,7 @@
 (function () {
   var slot = document.getElementById('adminnav');
   if (!slot) { return; }
-  var links = [['Dashboard', '/admin-dashboard.html'], ['Users', '/admin-users.html'],
+  var links = [['Dashboard', '/admin-dashboard.html'], ['PDF tools', '/'], ['Users', '/admin-users.html'],
     ['Tools', '/admin-features.html'], ['Audit log', '/admin-audit.html'], ['All tools', '/tools.html'], ['Offline PDF tools', '/pdf-tools.html'], ['Utilities', '/utilities.html'], ['Image tools', '/images.html'], ['Create documents', '/documents.html'], ['PDF checks', '/pdf-checks.html'], ['Convert files', '/converters.html'], ['E-invoices', '/einvoice.html'], ['Developer', '/developer.html']];
   var b = document.createElement('b'); b.textContent = 'Kagaz PDF Admin'; slot.appendChild(b);
   links.forEach(function (l) {
@@ -10,8 +10,6 @@
     slot.appendChild(a);
   });
   var sp = document.createElement('span'); sp.className = 'sp'; slot.appendChild(sp);
-  var app = document.createElement('a'); app.href = '/'; app.target = '_blank'; app.rel = 'noopener';
-  app.textContent = 'Open PDF tools ↗'; slot.appendChild(app);
   var me = document.createElement('a'); me.href = '/profile.html'; me.textContent = 'My profile'; slot.appendChild(me);
   var out = document.createElement('a'); out.href = '#'; out.textContent = 'Sign out';
   out.addEventListener('click', function (e) {
