@@ -1,10 +1,12 @@
 'use strict';
 const { app, BaseWindow, WebContentsView, Menu, clipboard, dialog, ipcMain, session, shell } = require('electron');
 const crypto = require('node:crypto');
+const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { startServer } = require('./server');
 const { TABS } = require('./tabs');
+const { webUrl, detectBrowsers, launchArgs } = require('./browsers');
 const { normalizeServerUrl, isCleartextRemote, loadConfig, saveConfig } = require('./config');
 
 const BAR_HEIGHT = 44;
@@ -173,6 +175,31 @@ async function setup(settings) {
   return connect(next);
 }
 
+/** Asks which installed browser to use, then opens the web version of the console in it. */
+async function openInBrowser() {
+  const url = webUrl(origin);
+  const which = (command) => {
+    const r = spawnSync(process.platform === 'win32' ? 'where' : 'which', [command], { encoding: 'utf8' });
+    return r.status === 0 ? r.stdout.split(/\r?\n/)[0] : null;
+  };
+  const browsers = detectBrowsers({ platform: process.platform, exists: fs.existsSync, which, env: process.env });
+  const { response } = await dialog.showMessageBox(win, {
+    type: 'question',
+    title: 'Open in browser',
+    message: 'Which browser should open the web version?',
+    detail: url,
+    buttons: [...browsers.map((b) => b.name), 'System default', 'Cancel'],
+    defaultId: browsers.length,
+    cancelId: browsers.length + 1,
+  });
+  if (response === browsers.length + 1) return;
+  const browser = browsers[response];
+  if (!browser) { shell.openExternal(url); return; }
+  const child = spawn(browser.command, launchArgs(browser, url), { detached: true, stdio: 'ignore' });
+  child.on('error', () => shell.openExternal(url));
+  child.unref();
+}
+
 function buildMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : [{ label: 'File', submenu: [{ role: 'quit' }] }]),
@@ -187,12 +214,13 @@ function buildMenu() {
           : []),
       ],
     },
+    { label: 'Browser', submenu: [{ label: 'Open in browser…', click: openInBrowser }] },
     { role: 'windowMenu' },
   ]));
 }
 
 function createWindow() {
-  win = new BaseWindow({ width: 1440, height: 920, title: 'Kagaz PDF Admin' });
+  win = new BaseWindow({ width: 1440, height: 920, title: 'Mitra Kagaz PDF Admin' });
   shellView = new WebContentsView({
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
@@ -212,6 +240,7 @@ function createWindow() {
   ipcMain.on('reload', (event) => {
     if (fromShell(event) && views.has(active)) views.get(active).webContents.reload();
   });
+  ipcMain.on('open-browser', (event) => { if (fromShell(event)) openInBrowser(); });
   ipcMain.on('change-server', (event) => {
     if (fromShell(event)) showFull({ screen: 'setup', error: '', url: config && config.mode === 'remote' ? config.url : '' });
   });

@@ -38,7 +38,9 @@ jobs:
       - run: node --check src/main.js && node --check src/shell.js && node --check src/preload.js
         working-directory: desktop-admin
       - name: Browser-side tool tests (e-invoice, converters, OFD)
-        run: node --test "app/auth/src/test/js/*.test.js"
+        run: node --test "app/auth/src/test/js/*.test.js" website/web/web.test.js
+      - name: Every page, nav entry and tab points at a shipped file
+        run: node scripts/check-routes.mjs
 
   backend:
     runs-on: ubuntu-latest

@@ -1,4 +1,6 @@
-# Kagaz PDF Admin (desktop)
+# Mitra Kagaz PDF Admin (desktop)
+
+Designed and developed by i3 Mitra Technology.
 
 A separate desktop application for administrators. One window with sections:
 

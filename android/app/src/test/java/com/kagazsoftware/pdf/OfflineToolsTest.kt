@@ -17,4 +17,8 @@ class OfflineToolsTest {
         assertEquals("file", OfflineTools.safeName("..."))
         assertEquals("passwd", OfflineTools.safeName("../passwd").trimStart('_'))
     }
+    @Test fun webLinkCarriesTheServer() {
+        assertEquals(ServerUrl.WEB_URL + "?server=https%3A%2F%2Fpdf.example.com", ServerUrl.webLink("https://pdf.example.com"))
+        assertEquals(ServerUrl.WEB_URL, ServerUrl.webLink(""))
+    }
 }

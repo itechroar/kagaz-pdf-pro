@@ -7,5 +7,6 @@ contextBridge.exposeInMainWorld('admin', {
   select: (id) => ipcRenderer.send('select', id),
   reload: () => ipcRenderer.send('reload'),
   setup: (settings) => ipcRenderer.invoke('setup', settings),
+  openBrowser: () => ipcRenderer.send('open-browser'),
   changeServer: () => ipcRenderer.send('change-server'),
 });

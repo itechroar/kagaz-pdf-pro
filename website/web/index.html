@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mitra Kagaz PDF in your browser</title>
+<meta name="description" content="Use every Mitra Kagaz PDF tool from any browser: online through your server, or locally on this device with no connection.">
+<link rel="icon" href="i3mitra.svg">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="web.css">
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="../index.html"><img src="i3mitra.svg" alt="" width="26" height="26">Mitra Kagaz PDF</a>
+<nav><a href="../index.html">Home</a><a href="../tools.html">All tools</a><a href="../studio/index.html">Studio (offline)</a></nav></div></header>
+<main><div class="wrap">
+<h1>Mitra Kagaz PDF in your browser</h1>
+<p class="lead">Choose where the tools run. Everything is the same set of tools; the only difference is whether your files go to your server or stay on this device.</p>
+<p id="state" class="state" role="status"></p>
+<div class="grid">
+<section class="card" id="online">
+<h2>Online, through your server</h2>
+<p>Every feature: OCR, Office conversion, protection, signatures, AI assistant, users and audit log. Needs an internet or network connection to your server.</p>
+<label for="server">Server address</label>
+<input id="server" placeholder="https://pdf.example.com or 192.168.1.20:8080" autocomplete="off" spellcheck="false">
+<div class="row"><button class="btn" id="check" type="button">Check connection</button></div>
+<p id="result" class="result" role="status"></p>
+<div class="row"><a class="btn" id="openUser" href="#" aria-disabled="true">Open the tools</a><a class="btn alt" id="openAdmin" href="#" aria-disabled="true">Open the admin console</a></div>
+</section>
+<section class="card" id="local">
+<h2>Locally, on this device</h2>
+<p>Merge, split, compress, sign, redact, compare, convert images and more run inside this browser. Nothing is uploaded and it keeps working with no connection once opened.</p>
+<div class="row"><a class="btn" href="../studio/index.html">Open offline Studio</a><a class="btn alt" href="../studio/pdf-tools.html">PDF tools</a></div>
+<p class="hint">Server-only tools such as OCR, Office conversion and password protection need the online side.</p>
+</section>
+</div>
+</div></main>
+<footer><div class="wrap">Designed and developed by i3 Mitra Technology</div></footer>
+<script src="web.js"></script>
+</body>
+</html>

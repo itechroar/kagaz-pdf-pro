@@ -36,6 +36,7 @@
   });
   $('url').addEventListener('keydown', function (e) { if (e.key === 'Enter') { $('go').click(); } });
   $('reload').addEventListener('click', function () { window.admin.reload(); });
+  $('browser').addEventListener('click', function () { window.admin.openBrowser(); });
   $('change').addEventListener('click', function () { window.admin.changeServer(); });
   window.admin.ready();
 })();

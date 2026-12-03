@@ -16,7 +16,7 @@
   },
   "build": {
     "appId": "org.kagazpdf.admin",
-    "productName": "Kagaz PDF Admin",
+    "productName": "Mitra Kagaz PDF Admin",
     "files": [
       "src/**/*",
       "package.json"

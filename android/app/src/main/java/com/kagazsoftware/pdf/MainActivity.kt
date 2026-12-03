@@ -82,7 +82,11 @@ class MainActivity : AppCompatActivity() {
                     R.id.action_reload -> { reload(); true }
                     R.id.action_offline -> { web.loadUrl(OfflineTools.START); true }
                     R.id.action_server -> { if (server.isNotEmpty()) web.loadUrl(ServerUrl.start(server, BuildConfig.START_PATH)) else openSetup(); true }
-                    R.id.action_browser -> { if (server.isNotEmpty()) startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(server))); true }
+                    R.id.action_browser -> {
+                        val view = Intent(Intent.ACTION_VIEW, Uri.parse(ServerUrl.webLink(server))).addCategory(Intent.CATEGORY_BROWSABLE)
+                        startActivity(Intent.createChooser(view, getString(R.string.open_browser)))
+                        true
+                    }
                     R.id.action_change -> { openSetup(); true }
                     else -> false
                 }
