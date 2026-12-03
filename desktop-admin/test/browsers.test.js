@@ -3,9 +3,8 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { webUrl, detectBrowsers, launchArgs } = require('../src/browsers');
 
-test('the web link carries the server being managed', () => {
-  assert.ok(webUrl('https://pdf.example.com').endsWith('/web/?server=https%3A%2F%2Fpdf.example.com'));
-  assert.ok(webUrl('').endsWith('/web/'));
+test('the web studio link needs no server', () => {
+  assert.ok(webUrl().endsWith('/web/'));
 });
 
 test('Windows browsers are found under Program Files and the user profile', () => {

@@ -5,18 +5,18 @@
     ['Tools', '/admin-features.html'], ['Audit log', '/admin-audit.html'], ['All tools', '/tools.html'], ['Offline PDF tools', '/pdf-tools.html'], ['Utilities', '/utilities.html'], ['Image tools', '/images.html'], ['Create documents', '/documents.html'], ['PDF checks', '/pdf-checks.html'], ['Convert files', '/converters.html'], ['E-invoices', '/einvoice.html'], ['Developer', '/developer.html']];
   var WEB = 'https://itechroar.github.io/kagaz-pdf-pro/web/';
   var b = document.createElement('b'), logo = document.createElement('img');
-  logo.src = '/kagaz-auth/i3mitra.svg'; logo.alt = ''; logo.width = 22; logo.height = 22; logo.className = 'brandmark';
+  logo.src = '/kagaz-auth/mitrastack.svg'; logo.alt = ''; logo.width = 22; logo.height = 22; logo.className = 'brandmark';
   b.appendChild(logo); b.appendChild(document.createTextNode('Mitra Kagaz PDF Admin')); slot.appendChild(b);
   var credit = document.createElement('footer'); credit.className = 'credit';
-  credit.textContent = 'Designed and developed by i3 Mitra Technology'; document.body.appendChild(credit);
+  credit.textContent = 'Designed and developed by mitrastack.in'; document.body.appendChild(credit);
   links.forEach(function (l) {
     var a = document.createElement('a'); a.href = l[1]; a.textContent = l[0];
     if (location.pathname === l[1] || (l[1] === '/admin-users.html' && location.pathname === '/admin-user.html')) { a.className = 'on'; }
     slot.appendChild(a);
   });
   var sp = document.createElement('span'); sp.className = 'sp'; slot.appendChild(sp);
-  var web = document.createElement('a'); web.href = WEB + '?server=' + encodeURIComponent(location.origin); web.target = '_blank'; web.rel = 'noopener';
-  web.textContent = 'Open in browser ↗'; slot.appendChild(web);
+  var web = document.createElement('a'); web.href = WEB; web.target = '_blank'; web.rel = 'noopener';
+  web.textContent = 'Web studio ↗'; slot.appendChild(web);
   var me = document.createElement('a'); me.href = '/profile.html'; me.textContent = 'My profile'; slot.appendChild(me);
   var out = document.createElement('a'); out.href = '#'; out.textContent = 'Sign out';
   out.addEventListener('click', function (e) {

@@ -177,7 +177,7 @@ async function setup(settings) {
 
 /** Asks which installed browser to use, then opens the web version of the console in it. */
 async function openInBrowser() {
-  const url = webUrl(origin);
+  const url = webUrl();
   const which = (command) => {
     const r = spawnSync(process.platform === 'win32' ? 'where' : 'which', [command], { encoding: 'utf8' });
     return r.status === 0 ? r.stdout.split(/\r?\n/)[0] : null;

@@ -3,9 +3,9 @@ const path = require('node:path');
 
 const WEB_URL = 'https://itechroar.github.io/kagaz-pdf-pro/web/';
 
-/** The browser version of the console, with the server being managed prefilled. */
-function webUrl(serverOrigin) {
-  return serverOrigin ? `${WEB_URL}?server=${encodeURIComponent(serverOrigin)}` : WEB_URL;
+/** The web studio: every offline-capable tool, running in the browser with no server. */
+function webUrl() {
+  return WEB_URL;
 }
 
 const WINDOWS = [

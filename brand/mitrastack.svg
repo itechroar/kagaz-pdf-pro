@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 96" role="img" aria-label="mitrastack.in">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4338ca"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+  <rect x="4" y="4" width="88" height="88" rx="22" fill="url(#g)"/>
+  <path d="M48 20 76 34 48 48 20 34z" fill="#fff"/>
+  <path d="M20 46 48 60 76 46" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"/>
+  <path d="M20 58 48 72 76 58" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/>
+  <text x="108" y="62" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="44" font-weight="700" fill="currentColor" letter-spacing="-1">mitrastack<tspan fill="#06b6d4">.in</tspan></text>
+</svg>

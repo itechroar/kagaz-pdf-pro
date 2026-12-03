@@ -8,8 +8,8 @@ Everyone signs in, and users and administrators now have separate sites and apps
 - Separate administrator site (default port 8081) next to the user site (8080). The user site hides every administrator address; the administrator site serves administrators only. Both share accounts and data.
 - Administrator console: live dashboard of sign-ins, sign-ups and tool use per user, users, tool and group switches, audit log, and the full user app.
 - Optional self-service sign-up (`KAGAZ_AUTH_SIGNUP_ENABLED`, on in Docker). Sign-up always creates plain users.
-- Mitra Kagaz PDF Admin (designed and developed by i3 Mitra Technology): separate desktop installer for Windows, macOS and Linux, and a separate Android app. "Open in browser" asks which installed browser to use.
-- Browser website (`website/web`): use the tools online through your server or locally in the offline Studio. `scripts/check-routes.mjs` fails CI on broken page, nav or tab links.
+- Mitra Kagaz PDF Admin (designed and developed by mitrastack.in): separate desktop installer for Windows, macOS and Linux, and a separate Android app. "Web studio" and "Open in browser" ask which installed browser to use.
+- Web studio (`website/web`): every offline-capable tool in the browser, no server and no sign-in; linked from the admin consoles. `scripts/check-routes.mjs` fails CI on broken page, nav or tab links.
 - `setup-admin.sh` / `setup-admin.bat` for the administrator site.
 - Desktop app can connect to a hosted server so one account works on every device.
 - Check PDF accessibility and Auto form detection now work (they were disabled).

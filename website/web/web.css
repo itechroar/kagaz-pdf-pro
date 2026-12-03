@@ -1,10 +1,4 @@
 .logo img{vertical-align:-6px;margin-right:8px}
 .lead{max-width:46rem;opacity:.85}
-.state{padding:.6rem .9rem;border-radius:10px;border:1px solid currentColor;max-width:46rem}
-.state.good{color:#15803d}.state.warn{color:#b45309}
-label{display:block;margin:.8rem 0 .3rem;font-weight:600}
-input{width:100%;padding:.6rem .7rem;border:1px solid #8884;border-radius:8px;font:inherit;background:transparent;color:inherit}
-.row{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0}
-.result{min-height:1.4em}
-.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
-.hint{font-size:.85rem;opacity:.75}
+a.tile{text-decoration:none;color:inherit;display:block}a.tile:hover{border-color:var(--brand)}
+.hint{margin-top:1.5rem;font-size:.9rem;opacity:.75}

@@ -26,11 +26,8 @@ object ServerUrl {
     /** The page this app variant opens first: the user app opens the tools, the admin app the console. */
     fun start(server: String, path: String): String = server.trimEnd('/') + path
 
-    const val WEB_URL = "https://itechroar.github.io/kagaz-pdf-pro/web/"
-
-    /** The browser version of the app, with [server] prefilled; opened through the system browser chooser. */
-    fun webLink(server: String): String =
-        if (server.isEmpty()) WEB_URL else WEB_URL + "?server=" + java.net.URLEncoder.encode(server, "UTF-8")
+    /** The web studio, opened through the system browser chooser: every offline-capable tool, no server. */
+    const val WEB_STUDIO = "https://itechroar.github.io/kagaz-pdf-pro/web/"
 
     fun isPrivateHost(host: String): Boolean {
         val h = host.lowercase()
