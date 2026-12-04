@@ -2,10 +2,13 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Browser workspace · Mitra Kagaz PDF</title><link rel="stylesheet" href="/kagaz-auth/auth.css"><link rel="stylesheet" href="/kagaz-auth/workspace.css"></head>
 <body class="ws">
-<header class="wsbar"><div class="wsbrand"><img src="/kagaz-auth/mitrastack.svg" alt="" width="26" height="26"><div><b>Mitra Kagaz PDF</b><span>Browser workspace</span></div></div>
-<nav id="wstabs" aria-label="Workspace sections"></nav>
-<div class="wsstate" id="wsnet"></div></header>
-<main id="wsmain"></main>
-<footer class="wsfoot">Runs entirely in this browser. No server, no upload. Designed and developed by <a href="https://mitrastack.in" target="_blank" rel="noopener">mitrastack.in</a></footer>
-<script src="/kagaz-auth/session.js"></script><script src="/kagaz-auth/tools-data.js"></script><script src="/kagaz-auth/tools-offline.js"></script><script src="/kagaz-auth/workspace.js"></script>
+<aside id="side">
+<div class="wsbrand"><img src="/kagaz-auth/mitrastack.svg" alt="" width="28" height="28"><div><b>Mitra Kagaz PDF</b><span>Browser workspace</span></div></div>
+<input id="q" type="search" placeholder="Search tools" aria-label="Search tools" autocomplete="off">
+<nav id="groups" aria-label="Tools"></nav>
+<div class="sidefoot"><a href="#activity">Activity</a><a href="#settings">Hide tools</a><span class="wsstate" id="wsnet"></span></div>
+</aside>
+<div id="stage"><header id="bar"><button id="menu" type="button" aria-label="Menu">☰</button><div id="crumb"></div></header><main id="view"></main>
+<footer class="wsfoot">Runs entirely in this browser. No server, no upload. Designed and developed by <a href="https://mitrastack.in" target="_blank" rel="noopener">mitrastack.in</a></footer></div>
+<script src="/kagaz-auth/session.js"></script><script src="/kagaz-auth/workspace-tools.js"></script><script src="/kagaz-auth/workspace.js"></script>
 </body></html>

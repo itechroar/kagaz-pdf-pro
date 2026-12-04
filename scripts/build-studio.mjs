@@ -22,7 +22,7 @@ const PAGES = [
   ['utilities.html', 'Utilities']
 ];
 const SCRIPTS = [
-  'tools-data.js', 'tools-offline.js', 'local-mode.js', 'activity.js', 'workspace.js', 'workspace.css', 'mitrastack.svg', 'tools-page.js', 'pdftools.js', 'pdfraster.js', 'pdf-tools-page.js', 'xmlmini.js', 'einvoice.js', 'einvoice-page.js', 'converters.js', 'converters-page.js', 'ofd.js', 'images.js', 'documents.js', 'utilities.js', 'qrcode-generator.js', 'auth.css'
+  'tools-data.js', 'tools-offline.js', 'local-mode.js', 'activity.js', 'workspace-tools.js', 'workspace.js', 'workspace.css', 'mitrastack.svg', 'tools-page.js', 'pdftools.js', 'pdfraster.js', 'pdf-tools-page.js', 'xmlmini.js', 'einvoice.js', 'einvoice-page.js', 'converters.js', 'converters-page.js', 'ofd.js', 'images.js', 'documents.js', 'utilities.js', 'qrcode-generator.js', 'auth.css'
 ];
 const VENDOR = ['fflate.js', 'pdf-lib.min.js', 'pdf.min.js', 'pdf.worker.min.js', 'libheif-bundle.js', 'fontkit.umd.min.js', 'DejaVuSans.ttf', 'DejaVuSans-Bold.ttf'];
 

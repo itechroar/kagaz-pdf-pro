@@ -7,7 +7,7 @@
   function record(anchor) {
     try {
       var list = JSON.parse(localStorage.getItem(KEY) || '[]');
-      list.push({t: Date.now(), page: location.pathname.replace(/^.*\//, '') || 'index.html', tool: (location.hash || '').slice(1), file: anchor.download});
+      list.push({t: Date.now(), page: location.pathname.replace(/^.*\//, '') || 'index.html', tool: (location.hash || '').slice(1), card: (/[?&]card=(\d+)/.exec(location.search) || [])[1] || '', file: anchor.download});
       localStorage.setItem(KEY, JSON.stringify(list.slice(-MAX)));
     } catch (e) { /* storage unavailable: the log is best effort */ }
   }
