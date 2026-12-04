@@ -35,7 +35,7 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
     private static final String WASM_PAGE = "/converters.html";
 
     private static final String[] CSP_PAGES = {
-        "/login.html", "/register.html", "/tools.html", "/utilities.html", "/images.html", "/documents.html", "/pdf-checks.html", "/converters.html", "/einvoice.html", "/pdf-tools.html", "/profile.html", "/admin-user.html", "/admin-users.html", "/admin-audit.html", "/admin-features.html", "/admin-dashboard.html", "/developer.html", "/ai.html"
+        "/login.html", "/register.html", "/tools.html", "/utilities.html", "/images.html", "/documents.html", "/pdf-checks.html", "/converters.html", "/einvoice.html", "/pdf-tools.html", "/workspace.html", "/profile.html", "/admin-user.html", "/admin-users.html", "/admin-audit.html", "/admin-features.html", "/admin-dashboard.html", "/developer.html", "/ai.html"
     };
 
     @Override

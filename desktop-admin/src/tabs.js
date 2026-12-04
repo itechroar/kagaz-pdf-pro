@@ -4,6 +4,7 @@
 const TABS = [
   { id: 'dashboard', label: 'Dashboard', path: '/admin-dashboard.html' },
   { id: 'app', label: 'PDF tools', path: '/' },
+  { id: 'workspace', label: 'Browser workspace', path: '/workspace.html' },
   { id: 'users', label: 'Users', path: '/admin-users.html' },
   { id: 'tools', label: 'Tool switches', path: '/admin-features.html' },
   { id: 'catalogue', label: 'All tools', path: '/tools.html' },

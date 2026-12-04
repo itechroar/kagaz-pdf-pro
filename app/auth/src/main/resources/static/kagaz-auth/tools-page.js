@@ -7,6 +7,9 @@
   var root = document.getElementById('cats'), q = document.getElementById('q'), count = document.getElementById('count');
   var modeBox = document.getElementById('mode'), net = document.getElementById('net');
 
+  /** Tools switched off in the browser workspace on this device. */
+  function switchedOff() { try { return JSON.parse(localStorage.getItem('kagaz.switches') || '{}'); } catch (e) { return {}; } }
+
   function savedMode() { try { return localStorage.getItem(KEY) || 'auto'; } catch (e) { return 'auto'; } }
   function saveMode(m) { try { localStorage.setItem(KEY, m); } catch (e) { /* private window: the choice lasts until reload */ } }
   var mode = OFFLINE_ONLY ? 'offline' : savedMode();
@@ -25,10 +28,10 @@
   function badge(text, cls) { var e = document.createElement('em'); e.textContent = text; e.className = cls; return e; }
 
   function render() {
-    var term = q.value.trim().toLowerCase(), shown = 0, off = useOffline(), offlineCount = 0;
+    var term = q.value.trim().toLowerCase(), shown = 0, off = useOffline(), offlineCount = 0, hidden = OFFLINE_ONLY ? switchedOff() : {};
     root.textContent = '';
     CATS.forEach(function (cat) {
-      var items = cat[1].filter(function (it) { return !term || (it[0] + ' ' + (it[2] || '') + ' ' + cat[0]).toLowerCase().indexOf(term) !== -1; });
+      var items = cat[1].filter(function (it) { return !hidden[it[0]] && (!term || (it[0] + ' ' + (it[2] || '') + ' ' + cat[0]).toLowerCase().indexOf(term) !== -1); });
       if (!items.length) { return; }
       var sec = document.createElement('section'), h = document.createElement('h2'), ul = document.createElement('ul');
       h.textContent = cat[0]; ul.className = 'tools';

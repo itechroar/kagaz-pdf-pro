@@ -45,5 +45,6 @@ class SecurityHeadersFilterTest {
                 run("/converters.html", false).getHeader("Content-Security-Policy"));
         assertEquals(SecurityHeadersFilter.CSP, run("/einvoice.html", false).getHeader("Content-Security-Policy"));
         assertEquals(SecurityHeadersFilter.CSP, run("/pdf-tools.html", false).getHeader("Content-Security-Policy"));
+        assertEquals(SecurityHeadersFilter.CSP, run("/workspace.html", false).getHeader("Content-Security-Policy"));
     }
 }

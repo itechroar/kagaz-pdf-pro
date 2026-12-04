@@ -12,6 +12,7 @@ const out = process.argv[2] || 'website/studio';
 const hub = join('website', 'studio-src');
 
 const PAGES = [
+  ['workspace.html', 'Workspace'],
   ['tools.html', 'All tools'],
   ['pdf-tools.html', 'PDF tools'],
   ['converters.html', 'Convert files'],
@@ -21,7 +22,7 @@ const PAGES = [
   ['utilities.html', 'Utilities']
 ];
 const SCRIPTS = [
-  'tools-data.js', 'tools-offline.js', 'tools-page.js', 'pdftools.js', 'pdfraster.js', 'pdf-tools-page.js', 'xmlmini.js', 'einvoice.js', 'einvoice-page.js', 'converters.js', 'converters-page.js', 'ofd.js', 'images.js', 'documents.js', 'utilities.js', 'qrcode-generator.js', 'auth.css'
+  'tools-data.js', 'tools-offline.js', 'local-mode.js', 'activity.js', 'workspace.js', 'workspace.css', 'mitrastack.svg', 'tools-page.js', 'pdftools.js', 'pdfraster.js', 'pdf-tools-page.js', 'xmlmini.js', 'einvoice.js', 'einvoice-page.js', 'converters.js', 'converters-page.js', 'ofd.js', 'images.js', 'documents.js', 'utilities.js', 'qrcode-generator.js', 'auth.css'
 ];
 const VENDOR = ['fflate.js', 'pdf-lib.min.js', 'pdf.min.js', 'pdf.worker.min.js', 'libheif-bundle.js', 'fontkit.umd.min.js', 'DejaVuSans.ttf', 'DejaVuSans-Bold.ttf'];
 
@@ -35,12 +36,12 @@ function nav(active) {
 function page(file) {
   let html = readFileSync(join(STATIC, file), 'utf8');
   const navLine = html.match(/<nav class="topnav"[\s\S]*?<\/nav>/);
-  if (!navLine) { fail(`${file}: no nav found`); }
-  html = html.replace(navLine[0], nav(file));
+  if (navLine) { html = html.replace(navLine[0], nav(file)); }
+  else if (file !== 'workspace.html') { fail(`${file}: no nav found`); }
   html = html.replace(/<script src="\/kagaz-auth\/(session|toolsnav)\.js"><\/script>/g, '');
   html = html.replace(/(href|src)="\/kagaz-auth\//g, '$1="kagaz-auth/');
   if (file === 'utilities.html') {
-    const start = html.indexOf('<div class="card"><h1>Webpage to PDF</h1>');
+    const start = html.indexOf('<div class="card" data-server="1"><h1>Webpage to PDF</h1>');
     const end = html.indexOf('</div>', html.indexOf('The server fetches the page')) + '</div>'.length;
     if (start < 0 || end < start) { fail('utilities.html: Webpage to PDF card not found'); }
     html = html.slice(0, start) + html.slice(end);
