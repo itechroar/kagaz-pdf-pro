@@ -12,7 +12,7 @@
 
   function savedMode() { try { return localStorage.getItem(KEY) || 'auto'; } catch (e) { return 'auto'; } }
   function saveMode(m) { try { localStorage.setItem(KEY, m); } catch (e) { /* private window: the choice lasts until reload */ } }
-  var mode = OFFLINE_ONLY ? 'offline' : savedMode();
+  var mode = OFFLINE_ONLY ? 'offline' : 'auto';
 
   /** Offline when chosen, or on auto with no connection. */
   function useOffline() { return OFFLINE_ONLY || mode === 'offline' || (mode === 'auto' && !navigator.onLine); }
@@ -46,7 +46,7 @@
         var tags = document.createElement('span'); tags.className = 'tags';
         if (it[1] === 'p') { tags.appendChild(badge(LABEL.p, 's-p')); }
         else if (off && !local) { li.className = 'needs-server'; tags.appendChild(badge('Needs the server', 's-p')); }
-        else { tags.appendChild(badge(local ? 'Works offline' : LABEL[it[1]], local ? 's-a' : 's-' + it[1])); }
+        else if (!local) { tags.appendChild(badge(LABEL[it[1]], 's-' + it[1])); }
         if (!off && local && remote && LINKS) {
           var alt = document.createElement('a'); alt.href = localHref(local); alt.textContent = 'on this device'; alt.className = 'alt'; tags.appendChild(alt);
         }
@@ -55,15 +55,10 @@
       });
       sec.appendChild(h); sec.appendChild(ul); root.appendChild(sec);
     });
-    count.textContent = shown + ' tools' + (term ? ' match' : '') + ' · ' + offlineCount + ' work offline';
+    count.textContent = shown + ' tools' + (term ? ' match' : '');
   }
 
-  function paintNet() {
-    if (!net) { return; }
-    net.textContent = OFFLINE_ONLY ? 'Everything here runs on this device.' : useOffline()
-      ? 'Showing tools that run on this device. Your files never leave it.'
-      : 'Online: tools open in the app on the server. "on this device" runs the same tool offline.';
-  }
+  function paintNet() { if (net) { net.textContent = ''; } }
 
   if (modeBox) {
     if (OFFLINE_ONLY) { modeBox.hidden = true; }

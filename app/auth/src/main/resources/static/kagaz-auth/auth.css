@@ -32,3 +32,5 @@ html.kagaz-local .topnav,html.kagaz-local [data-server]{display:none!important}h
 
 html.kagaz-local .ptouter{border:0;background:none;padding:0;box-shadow:none}html.kagaz-local .ptouter>h1,html.kagaz-local .ptouter>.hint,html.kagaz-local .ptlist,html.kagaz-local #panel h2{display:none}html.kagaz-local .pt{display:block}html.kagaz-local main.wide{margin:0 auto;max-width:880px}
 html.kagaz-solo .card>h1:first-child{display:none}html.kagaz-solo .card{border:0;background:none;padding:0;box-shadow:none}
+html.kagaz-local .edcard{border:0;background:none;padding:0;box-shadow:none}html.kagaz-local .edcard>h1{display:none}
+html.kagaz-local .edcard>.hint{display:none}

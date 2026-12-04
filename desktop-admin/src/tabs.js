@@ -8,7 +8,7 @@ const TABS = [
   { id: 'users', label: 'Users', path: '/admin-users.html' },
   { id: 'tools', label: 'Tool switches', path: '/admin-features.html' },
   { id: 'catalogue', label: 'All tools', path: '/tools.html' },
-  { id: 'pdftools', label: 'Offline PDF tools', path: '/pdf-tools.html' },
+  { id: 'pdftools', label: 'PDF toolbox', path: '/pdf-tools.html' },
   { id: 'utilities', label: 'Utilities', path: '/utilities.html' },
   { id: 'images', label: 'Image tools', path: '/images.html' },
   { id: 'checks', label: 'PDF checks', path: '/pdf-checks.html' },

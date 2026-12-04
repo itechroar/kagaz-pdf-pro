@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kagaz PDF Pro: private PDF toolkit for web, desktop and Android</title>
-<meta name="description" content="Self-hosted PDF tools with login, SSO, audit log and an AI assistant. Runs online, on your network, or fully offline.">
+<meta name="description" content="Self-hosted PDF tools with login, SSO, audit log and an AI assistant. Runs on your own machine, on your network, or in the cloud.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="#"><img src="mitrastack.svg" alt="" width="26" height="26" style="vertical-align:-6px;margin-right:8px">Mitra Kagaz PDF Pro</a>
-<nav><a href="#features">Features</a><a href="tools.html">All tools</a><a href="web/index.html">Use in browser</a><a href="studio/index.html">Studio (offline)</a><a href="#download">Download</a><a href="#deploy">Deploy</a></nav></div></header>
+<header><div class="wrap"><a class="logo" href="#"><img src="i3mitrakosh.svg" alt="" width="26" height="26" style="vertical-align:-6px;margin-right:8px">Mitra Kagaz PDF Pro</a>
+<nav><a href="#features">Features</a><a href="tools.html">All tools</a><a href="web/index.html">Use in browser</a><a href="studio/index.html">Studio</a><a href="#download">Download</a><a href="#deploy">Deploy</a></nav></div></header>
 <main>
 <section class="hero"><div class="wrap">
 <h1>Every PDF tool, on your own server.</h1>
-<p>Merge, split, compress, convert, sign and OCR your documents. Add login, SSO and an AI assistant. Works online, on your network, or completely offline.</p>
+<p>Merge, split, compress, convert, sign and OCR your documents. Add login, SSO and an AI assistant. Works on your own machine, on your network, or in the cloud.</p>
 <a class="btn" id="dl-main" href="https://github.com/itechroar/kagaz-pdf-pro/releases/latest">Download</a><a class="btn alt" href="web/index.html">Use in browser</a><a class="btn alt" href="#deploy">Self-host</a>
 </div></section>
 <section id="features"><div class="wrap"><h2>What you get</h2>
@@ -22,7 +22,7 @@
 <div class="card"><h3>Users and SSO</h3><p>Local accounts, API keys, per-user quotas and OpenID Connect sign-in with PKCE.</p></div>
 <div class="card"><h3>Audit log</h3><p>A record of every change made through the API, with an admin page to review it.</p></div>
 <div class="card"><h3>AI assistant</h3><p>Summarise and ask questions about any PDF using Anthropic, OpenAI, Gemini, Ollama and more. Scanned files are read with OCR.</p></div>
-<div class="card"><h3>Offline ready</h3><p>Runs with no internet. Offline mode keeps AI traffic on local models only.</p></div>
+<div class="card"><h3>Private by default</h3><p>Runs on your own machine with no internet needed. Local-only mode keeps AI traffic on local models.</p></div>
 <div class="card"><h3>Hardened by default</h3><p>Hashed passwords and keys, login rate limiting, strict security headers and secure cookies over HTTPS.</p></div>
 </div></div></section>
 <section id="download"><div class="wrap"><h2>Download</h2>
@@ -43,10 +43,10 @@
 cd kagaz-pdf-pro
 cp .env.example .env     # set KAGAZ_AUTH_ADMIN_PASSWORD
 docker compose up -d</code></pre>
-<p>Users open <code>http://localhost:8080</code> and sign in or create an account; administrators use the separate site at <code>http://localhost:8081</code>. See the deployment guide in the repository for HTTPS, SSO, AI keys and offline setups.</p>
+<p>Users open <code>http://localhost:8080</code> and sign in or create an account; administrators use the separate site at <code>http://localhost:8081</code>. See the deployment guide in the repository for HTTPS, SSO, AI keys and air-gapped setups.</p>
 </div></section>
 </main>
-<footer><div class="wrap">Designed and developed by <a href="https://mitrastack.in">mitrastack.in</a>. Mitra Kagaz PDF Pro, licensed under Apache-2.0. Includes MIT-licensed open-source components; see NOTICE in the repository.</div></footer>
+<footer><div class="wrap">Designed and developed by I3 Mitrakosh Infotech Private Limited. Mitra Kagaz PDF Pro, licensed under Apache-2.0. Includes MIT-licensed open-source components; see NOTICE in the repository.</div></footer>
 <script src="download.js"></script>
 </body>
 </html>

@@ -28,5 +28,13 @@ test('offline pages are pages the Studio ships', () => {
 
 test('server-only tools have no offline target', () => {
   const by = (n) => items.find((i) => i[0] === n);
-  for (const n of ['Webpage to PDF', 'Protect PDF', 'PDF OCR', 'Word to PDF', 'PUB to PDF', 'PS to PDF']) { assert.strictEqual(window.KAGAZ_OFFLINE.target(by(n)), null, n); }
+  for (const n of ['Webpage to PDF', 'Word to PDF', 'PUB to PDF', 'PS to PDF']) { assert.strictEqual(window.KAGAZ_OFFLINE.target(by(n)), null, n); }
+});
+
+test('OCR, passwords and Edit PDF run in the browser', () => {
+  const by = (n) => items.find((i) => i[0] === n);
+  assert.strictEqual(window.KAGAZ_OFFLINE.target(by('PDF OCR')), 'pdf-tools.html#ocr');
+  assert.strictEqual(window.KAGAZ_OFFLINE.target(by('Protect PDF')), 'pdf-tools.html#protect');
+  assert.strictEqual(window.KAGAZ_OFFLINE.target(by('Unlock PDF')), 'pdf-tools.html#unlock');
+  assert.strictEqual(window.KAGAZ_OFFLINE.target(by('Edit PDF')), 'edit-pdf.html');
 });

@@ -1,0 +1,6 @@
+.edtools,.edpager{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.8rem 0}
+.edtools .sp{flex:1}
+.edtools .inl{display:flex;align-items:center;gap:.35rem;margin:0}.edtools .inl input{width:4.5rem;padding:.2rem}.edtools .inl input[type=color]{width:2.6rem;padding:0;height:2rem}
+.edstage{position:relative;display:inline-block;max-width:100%;overflow:auto;border:1px solid rgba(127,127,127,.4);background:#fff;line-height:0}
+#pdf{display:block}#ov{position:absolute;left:0;top:0;cursor:crosshair;touch-action:none}
+#inline{position:absolute;line-height:1.2;border:1px dashed #f5a524;background:rgba(255,255,255,.9);color:#000;padding:0 2px;margin:0;width:auto;min-width:8rem}

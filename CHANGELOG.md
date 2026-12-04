@@ -5,10 +5,12 @@
 Everyone signs in, and users and administrators now have separate sites and apps.
 
 **Added**
+- Browser workspace: a searchable launcher of 53 tools grouped by task, one tool per screen, with a home page, activity list and hide-tools setting.
+- In the browser, with no server: OCR for scans (English and Hindi), Protect and Unlock PDF with 256-bit AES, and Edit PDF (text, highlight, box, drawing, picture).
 - Separate administrator site (default port 8081) next to the user site (8080). The user site hides every administrator address; the administrator site serves administrators only. Both share accounts and data.
 - Administrator console: live dashboard of sign-ins, sign-ups and tool use per user, users, tool and group switches, audit log, and the full user app.
 - Optional self-service sign-up (`KAGAZ_AUTH_SIGNUP_ENABLED`, on in Docker). Sign-up always creates plain users.
-- Mitra Kagaz PDF Admin (designed and developed by mitrastack.in): separate desktop installer for Windows, macOS and Linux, and a separate Android app. "Web studio" and "Open in browser" ask which installed browser to use.
+- Mitra Kagaz PDF Admin (designed and developed by I3 Mitrakosh Infotech Private Limited): separate desktop installer for Windows, macOS and Linux, and a separate Android app. "Web studio" and "Open in browser" ask which installed browser to use.
 - Web studio (`website/web`): every offline-capable tool in the browser, no server and no sign-in; linked from the admin consoles. `scripts/check-routes.mjs` fails CI on broken page, nav or tab links.
 - `setup-admin.sh` / `setup-admin.bat` for the administrator site.
 - Desktop app can connect to a hosted server so one account works on every device.

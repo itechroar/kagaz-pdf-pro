@@ -15,6 +15,7 @@ const PAGES = [
   ['workspace.html', 'Workspace'],
   ['tools.html', 'All tools'],
   ['pdf-tools.html', 'PDF tools'],
+  ['edit-pdf.html', 'Edit PDF'],
   ['converters.html', 'Convert files'],
   ['einvoice.html', 'E-invoices'],
   ['images.html', 'Image tools'],
@@ -22,9 +23,9 @@ const PAGES = [
   ['utilities.html', 'Utilities']
 ];
 const SCRIPTS = [
-  'tools-data.js', 'tools-offline.js', 'local-mode.js', 'activity.js', 'workspace-tools.js', 'workspace.js', 'workspace.css', 'mitrastack.svg', 'tools-page.js', 'pdftools.js', 'pdfraster.js', 'pdf-tools-page.js', 'xmlmini.js', 'einvoice.js', 'einvoice-page.js', 'converters.js', 'converters-page.js', 'ofd.js', 'images.js', 'documents.js', 'utilities.js', 'qrcode-generator.js', 'auth.css'
+  'tools-data.js', 'tools-offline.js', 'local-mode.js', 'activity.js', 'workspace-tools.js', 'workspace.js', 'workspace.css', 'i3mitrakosh.svg', 'tools-page.js', 'pdftools.js', 'pdfraster.js', 'pdfextras.js', 'editpdf.js', 'editpdf.css', 'pdf-tools-page.js', 'xmlmini.js', 'einvoice.js', 'einvoice-page.js', 'converters.js', 'converters-page.js', 'ofd.js', 'images.js', 'documents.js', 'utilities.js', 'qrcode-generator.js', 'auth.css'
 ];
-const VENDOR = ['fflate.js', 'pdf-lib.min.js', 'pdf.min.js', 'pdf.worker.min.js', 'libheif-bundle.js', 'fontkit.umd.min.js', 'DejaVuSans.ttf', 'DejaVuSans-Bold.ttf'];
+const VENDOR = ['fflate.js', 'pdf-lib.min.js', 'pdf.min.js', 'pdf.worker.min.js', 'libheif-bundle.js', 'fontkit.umd.min.js', 'DejaVuSans.ttf', 'DejaVuSans-Bold.ttf', 'qpdf.js', 'qpdf.wasm'];
 
 function fail(msg) { console.error('build-studio: ' + msg); process.exit(1); }
 
@@ -71,6 +72,7 @@ for (const f of SCRIPTS) {
   if (f === 'utilities.js') { writeFileSync(join(out, 'kagaz-auth', f), utilitiesScript()); } else { cpSync(join(STATIC, 'kagaz-auth', f), join(out, 'kagaz-auth', f)); }
 }
 for (const f of VENDOR) { cpSync(join(STATIC, 'kagaz-auth/vendor', f), join(out, 'kagaz-auth/vendor', f)); }
+cpSync(join(STATIC, 'kagaz-auth/vendor/ocr'), join(out, 'kagaz-auth/vendor/ocr'), {recursive: true});
 for (const [file] of PAGES) { writeFileSync(join(out, file), page(file)); }
 for (const f of readdirSync(hub)) { cpSync(join(hub, f), join(out, f)); }
 cpSync(join(hub, 'studio-register.js'), join(out, 'kagaz-auth/studio-register.js'));
@@ -81,7 +83,8 @@ const pdfjsWorker = readFileSync(join(out, 'kagaz-auth/vendor/pdf.worker.min.js'
 if (!pdfjsWorker.length) { fail('pdf.js worker is empty'); }
 
 const all = files(out).map((p) => relative(out, p).split('\\').join('/')).filter((p) => p !== 'sw.js').sort();
+const precache = all.filter((p) => !p.startsWith('kagaz-auth/vendor/ocr/'));
 const version = createHash('sha256').update(all.map((p) => p + readFileSync(join(out, p)).length).join('|')).digest('hex').slice(0, 12);
-const sw = readFileSync(join(hub, 'sw.js'), 'utf8').replace('__VERSION__', version).replace('__FILES__', JSON.stringify(['./', ...all]));
+const sw = readFileSync(join(hub, 'sw.js'), 'utf8').replace('__VERSION__', version).replace('__FILES__', JSON.stringify(['./', ...precache]));
 writeFileSync(join(out, 'sw.js'), sw);
 console.log(`build-studio: ${all.length} files, cache ${version}, ${out}`);

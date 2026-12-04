@@ -121,8 +121,5 @@
   document.getElementById('menu').addEventListener('click', function () { document.body.classList.toggle('open'); });
   window.addEventListener('hashchange', route);
 
-  var net = document.getElementById('wsnet');
-  function status() { net.textContent = navigator.onLine ? 'Online' : 'Offline'; net.className = 'wsstate ' + (navigator.onLine ? 'on' : 'off'); }
-  window.addEventListener('online', status); window.addEventListener('offline', status); status();
   route();
 })();

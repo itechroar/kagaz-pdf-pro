@@ -22,6 +22,7 @@ window.KAGAZ_WS = (function () {
       pdf('poster', 'Print as poster', 'Tile a page across several sheets with cut marks.')
     ]],
     ['Edit a PDF', 'Change how a file looks', [
+      {id: 'edit', name: 'Edit PDF', desc: 'Add text, highlights, boxes, drawings and pictures.', page: 'edit-pdf.html'},
       pdf('watermark', 'Add watermark', 'Stamp text across every page.'),
       pdf('page-numbers', 'Add page numbers', 'Number the pages in a corner or the footer.'),
       pdf('crop', 'Crop pages', 'Trim margins by millimetres.'),
@@ -35,6 +36,8 @@ window.KAGAZ_WS = (function () {
     ['Sign and protect', 'Sign, hide and clean', [
       pdf('sign', 'Sign PDF', 'Draw or type a signature, or place a picture.'),
       pdf('redact', 'Redact', 'Black out text for good.'),
+      pdf('protect', 'Protect with password', 'Lock a PDF with a password and limits.'),
+      pdf('unlock', 'Unlock PDF', 'Remove a password you know.'),
       pdf('strip-metadata', 'Remove hidden info', 'Clear author, dates and other metadata.')
     ]],
     ['Smaller and cleaner', 'Shrink, recolour', [
@@ -50,6 +53,7 @@ window.KAGAZ_WS = (function () {
       pdf('copy-text', 'Copy text', 'Pull the text out of a PDF.')
     ]],
     ['Convert', 'Move between formats', [
+      pdf('ocr', 'OCR scanned PDF', 'Read text from scans and make the PDF searchable. English and Hindi.'),
       pdf('to-images', 'PDF to images', 'Save each page as a JPG or PNG.'),
       pdf('extract-images', 'Extract embedded images', 'Save the pictures inside a PDF.'),
       card('photos-to-pdf', 'Photos to PDF', 'Turn photos, or a camera scan, into one PDF.', 'images.html', 2),
@@ -79,7 +83,7 @@ window.KAGAZ_WS = (function () {
   GROUPS.forEach(function (g) { g[2].forEach(function (t) { t.group = g[0]; ALL.push(t); }); });
   function src(t) { return t.page + '?local=1' + (t.card ? '&card=' + t.card : '') + (t.hash ? '#' + t.hash : ''); }
   function byPage(page, hash, cardN) {
-    return ALL.filter(function (t) { return t.page === page && (t.hash ? t.hash === hash : String(t.card) === String(cardN)); })[0] || null;
+    return ALL.filter(function (t) { return t.page === page && (t.hash ? t.hash === hash : t.card ? String(t.card) === String(cardN) : true); })[0] || null;
   }
   return {groups: GROUPS, all: ALL, src: src, byPage: byPage};
 })();

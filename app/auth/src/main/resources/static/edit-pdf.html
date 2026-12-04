@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edit PDF · Kagaz PDF</title><link rel="stylesheet" href="/kagaz-auth/auth.css"><link rel="stylesheet" href="/kagaz-auth/editpdf.css"><script src="/kagaz-auth/local-mode.js"></script></head>
+<body><main class="wide">
+<nav class="topnav"><b>Kagaz PDF</b><a href="/">PDF tools</a><a href="/tools.html">All tools</a><a href="/pdf-tools.html">PDF toolbox</a><a href="/utilities.html">Utilities</a><a href="/images.html">Image tools</a><a href="/documents.html">Create documents</a><a href="/pdf-checks.html">PDF checks</a><a href="/converters.html">Convert files</a><a href="/einvoice.html">E-invoices</a><a href="/profile.html">My profile</a><span class="sp"></span><a id="adm" href="/admin-dashboard.html" hidden>Admin console</a></nav>
+<div class="card edcard"><h1>Edit PDF</h1>
+<p class="hint">Add text, highlights, boxes, drawings and pictures to a PDF. Everything happens in your browser and the file is not uploaded.</p>
+<label for="file">PDF file</label><input id="file" type="file" accept="application/pdf">
+<div id="ed" hidden>
+<div class="edtools" role="toolbar" aria-label="Editing tools">
+<button type="button" data-tool="text" class="">Text</button><button type="button" data-tool="highlight" class="sec">Highlight</button><button type="button" data-tool="box" class="sec">Box</button><button type="button" data-tool="draw" class="sec">Draw</button><button type="button" data-tool="image" class="sec">Picture</button><button type="button" data-tool="erase" class="sec">Remove</button>
+<label class="inl">Colour <input id="color" type="color" value="#d32f2f"></label><label class="inl">Size <input id="size" type="number" min="6" max="120" value="18"></label>
+<input id="pic" type="file" accept="image/png,image/jpeg" hidden>
+<span class="sp"></span><button type="button" id="undo" class="sec">Undo</button>
+</div>
+<div class="edpager"><button type="button" id="prev" class="sec">Previous</button><span id="pageno"></span><button type="button" id="next" class="sec">Next</button><button type="button" id="save">Save PDF</button></div>
+<div class="edstage" id="stage"><canvas id="pdf"></canvas><canvas id="ov"></canvas><input id="inline" type="text" hidden aria-label="Text to place"></div>
+<p id="msg" class="hint" role="status"></p>
+</div></div></main>
+<script src="/kagaz-auth/session.js"></script><script src="/kagaz-auth/vendor/fflate.js"></script><script src="/kagaz-auth/vendor/fontkit.umd.min.js"></script><script src="/kagaz-auth/vendor/pdf-lib.min.js"></script><script src="/kagaz-auth/vendor/pdf.min.js"></script><script src="/kagaz-auth/pdftools.js"></script><script src="/kagaz-auth/pdfraster.js"></script><script src="/kagaz-auth/editpdf.js"></script><script src="/kagaz-auth/toolsnav.js"></script><script src="/kagaz-auth/activity.js"></script>
+</body></html>

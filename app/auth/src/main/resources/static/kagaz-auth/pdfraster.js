@@ -252,5 +252,5 @@
     });
   }
 
-  return {open: open, rasterize: rasterize, compress: compress, textOf: textOf, search: search, redact: redact, compare: compare, view: view, lcsDiff: lcsDiff};
+  return {open: open, render: render, rasterize: rasterize, compress: compress, textOf: textOf, search: search, redact: redact, compare: compare, view: view, lcsDiff: lcsDiff};
 });

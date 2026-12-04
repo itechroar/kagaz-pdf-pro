@@ -45,3 +45,10 @@ inherited from upstream and kept for compatibility.
 
 Third-party components keep their own licenses; see
 frontend/src/assets/3rdPartyLicenses.json and the Gradle dependency tree.
+
+Bundled browser components
+--------------------------
+The in-browser OCR and password tools ship these Apache-2.0 licensed components under
+app/auth/src/main/resources/static/kagaz-auth/vendor/: tesseract.js and tesseract.js-core
+(Tesseract OCR compiled to WebAssembly), the Tesseract English and Hindi "best" language
+data, and qpdf compiled to WebAssembly (@neslinesli93/qpdf-wasm).

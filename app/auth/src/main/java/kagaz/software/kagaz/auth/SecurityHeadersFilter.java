@@ -27,15 +27,16 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
                     + " frame-ancestors 'self'; base-uri 'self'; form-action 'self'";
 
     /**
-     * The converters page decodes HEIC with WebAssembly, which the browser blocks unless the
-     * policy allows it. It alone gets that permission; no page may evaluate strings as script.
+     * The converters page decodes HEIC and the PDF toolbox runs OCR and encryption with WebAssembly,
+     * which the browser blocks unless the policy allows it. Only those pages get that permission; no
+     * page may evaluate strings as script.
      */
     static final String CSP_WITH_WASM = CSP.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'");
 
-    private static final String WASM_PAGE = "/converters.html";
+    private static final java.util.Set<String> WASM_PAGES = java.util.Set.of("/converters.html", "/pdf-tools.html");
 
     private static final String[] CSP_PAGES = {
-        "/login.html", "/register.html", "/tools.html", "/utilities.html", "/images.html", "/documents.html", "/pdf-checks.html", "/converters.html", "/einvoice.html", "/pdf-tools.html", "/workspace.html", "/profile.html", "/admin-user.html", "/admin-users.html", "/admin-audit.html", "/admin-features.html", "/admin-dashboard.html", "/developer.html", "/ai.html"
+        "/login.html", "/register.html", "/tools.html", "/utilities.html", "/images.html", "/documents.html", "/pdf-checks.html", "/converters.html", "/einvoice.html", "/pdf-tools.html", "/edit-pdf.html", "/workspace.html", "/profile.html", "/admin-user.html", "/admin-users.html", "/admin-audit.html", "/admin-features.html", "/admin-dashboard.html", "/developer.html", "/ai.html"
     };
 
     @Override
@@ -57,7 +58,7 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
             if (path.equals(page)) {
                 res.setHeader(
                         "Content-Security-Policy",
-                        WASM_PAGE.equals(path) ? CSP_WITH_WASM : CSP);
+                        WASM_PAGES.contains(path) ? CSP_WITH_WASM : CSP);
                 break;
             }
         }
