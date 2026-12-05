@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0
+
+More of the server-only tools now run in the browser, with no server and no upload.
+
+**Added**
+- In the browser: Repair PDF, Rasterize PDF, Set PDF viewer preferences, SVG to PDF, and PDF to HTML, Markdown, RTF, DOCX and XLSX (text only).
+- In the browser: Check PDF/A, Check PDF accessibility and Verify PDF signatures. They report what the file declares and whether a signed file was changed afterwards. They are not full validators and do not check certificate trust.
+- The Browser workspace now holds 65 tools.
+
+**Still on the server**
+- Word, Excel and PowerPoint to PDF, PDF/A conversion, certificate signing, PostScript and Publisher to PDF, and Webpage to PDF.
+
 ## 1.2.0
 
 Browser workspace, more tools that run in the browser, and new branding.

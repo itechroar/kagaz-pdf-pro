@@ -31,7 +31,8 @@ window.KAGAZ_WS = (function () {
       pdf('bookmarks', 'Add bookmarks', 'Add a clickable outline.'),
       pdf('metadata', 'Edit document info', 'Set title, author and keywords.'),
       pdf('fill-form', 'Fill a form', 'Fill the fields in a PDF form.'),
-      pdf('flatten', 'Flatten form fields', 'Make filled-in answers permanent.')
+      pdf('flatten', 'Flatten form fields', 'Make filled-in answers permanent.'),
+      pdf('viewer-prefs', 'Viewer preferences', 'Choose how the file opens: layout, panels, title.')
     ]],
     ['Sign and protect', 'Sign, hide and clean', [
       pdf('sign', 'Sign PDF', 'Draw or type a signature, or place a picture.'),
@@ -42,6 +43,8 @@ window.KAGAZ_WS = (function () {
     ]],
     ['Smaller and cleaner', 'Shrink, recolour', [
       pdf('compress', 'Compress PDF', 'Make the file smaller, or aim for a size in KB or MB.'),
+      pdf('repair', 'Repair PDF', 'Rebuild a file that will not open.'),
+      pdf('rasterize', 'Rasterize PDF', 'Turn pages into pictures to flatten everything.'),
       pdf('greyscale', 'Convert to greyscale', 'Turn colour pages grey to save ink.'),
       pdf('invert', 'Invert colours', 'Swap light and dark for night reading.')
     ]],
@@ -50,12 +53,19 @@ window.KAGAZ_WS = (function () {
       pdf('search', 'Search in PDFs', 'Find words across one or more files.'),
       pdf('compare', 'Compare two PDFs', 'See which pages differ.'),
       pdf('info', 'PDF info', 'Pages, size, version and properties.'),
-      pdf('copy-text', 'Copy text', 'Pull the text out of a PDF.')
+      pdf('copy-text', 'Copy text', 'Pull the text out of a PDF.'),
+      pdf('check-pdfa', 'Check PDF/A', 'See whether a file declares itself an archive PDF.'),
+      pdf('check-access', 'Check accessibility', 'Tags, language, title and text on every page.'),
+      pdf('verify-sign', 'Verify signatures', 'See whether a signed file was changed afterwards.')
     ]],
     ['Convert', 'Move between formats', [
       pdf('ocr', 'OCR scanned PDF', 'Read text from scans and make the PDF searchable. English and Hindi.'),
       pdf('to-word', 'PDF to Word', 'Save the text of a PDF as a Word file.'),
       pdf('to-excel', 'PDF to Excel', 'Turn tables in a PDF into Excel sheets.'),
+      pdf('to-html', 'PDF to HTML', 'Save the text of a PDF as a web page.'),
+      pdf('to-markdown', 'PDF to Markdown', 'Save the text of a PDF as Markdown.'),
+      pdf('to-rtf', 'PDF to RTF', 'Save the text of a PDF as a rich text file.'),
+      pdf('svg-to-pdf', 'SVG to PDF', 'Put SVG drawings on PDF pages.'),
       pdf('to-images', 'PDF to images', 'Save each page as a JPG or PNG.'),
       pdf('extract-images', 'Extract embedded images', 'Save the pictures inside a PDF.'),
       card('photos-to-pdf', 'Photos to PDF', 'Turn photos, or a camera scan, into one PDF.', 'images.html', 2),

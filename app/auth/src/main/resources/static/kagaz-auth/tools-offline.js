@@ -6,6 +6,8 @@
 window.KAGAZ_OFFLINE = (function () {
   var PDF = 'pdf-tools.html#';
   var DIRECT = {
+    'PDF to DOCX': PDF + 'to-word', 'PDF to XLSX': PDF + 'to-excel', 'PDF to HTML': PDF + 'to-html', 'PDF to Markdown': PDF + 'to-markdown', 'PDF to RTF': PDF + 'to-rtf', 'Repair PDF': PDF + 'repair', 'Rasterize PDF': PDF + 'rasterize',
+    'Check PDF/A': PDF + 'check-pdfa', 'Check PDF accessibility': PDF + 'check-access', 'Verify PDF signatures': PDF + 'verify-sign', 'Set PDF viewer preferences': PDF + 'viewer-prefs', 'SVG to PDF': PDF + 'svg-to-pdf',
     'Edit PDF': 'edit-pdf.html', 'Annotate PDF': 'edit-pdf.html', 'PDF OCR': PDF + 'ocr', 'PDF to Word': PDF + 'to-word', 'PDF to Excel': PDF + 'to-excel', 'Protect PDF': PDF + 'protect', 'Unlock PDF': PDF + 'unlock', 'Add password to PDF': PDF + 'protect', 'Remove password from PDF': PDF + 'unlock',
     'Merge PDF': PDF + 'merge', 'Split PDF': PDF + 'split', 'Sign PDF': PDF + 'sign', 'Compress PDF': PDF + 'compress',
     'Compress to size (KB / MB)': PDF + 'compress', 'Fill out PDF': PDF + 'fill-form', 'Add watermark': PDF + 'watermark',

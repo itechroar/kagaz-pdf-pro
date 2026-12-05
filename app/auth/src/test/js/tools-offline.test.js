@@ -38,3 +38,10 @@ test('OCR, passwords and Edit PDF run in the browser', () => {
   assert.strictEqual(window.KAGAZ_OFFLINE.target(by('Unlock PDF')), 'pdf-tools.html#unlock');
   assert.strictEqual(window.KAGAZ_OFFLINE.target(by('Edit PDF')), 'edit-pdf.html');
 });
+
+test('PDF checks, repair and text conversions run in the browser', () => {
+  const by = (n) => items.find((i) => i[0] === n);
+  const want = {'PDF to DOCX': 'to-word', 'PDF to XLSX': 'to-excel', 'PDF to HTML': 'to-html', 'PDF to Markdown': 'to-markdown', 'PDF to RTF': 'to-rtf', 'Repair PDF': 'repair', 'Rasterize PDF': 'rasterize',
+    'Check PDF/A': 'check-pdfa', 'Check PDF accessibility': 'check-access', 'Verify PDF signatures': 'verify-sign', 'Set PDF viewer preferences': 'viewer-prefs', 'SVG to PDF': 'svg-to-pdf'};
+  for (const [name, id] of Object.entries(want)) { assert.strictEqual(window.KAGAZ_OFFLINE.target(by(name)), 'pdf-tools.html#' + id, name); }
+});
