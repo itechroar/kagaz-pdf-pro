@@ -22,6 +22,8 @@
     if (it[3]) { return '/' + it[3]; }
     return PAGES[it[2]] || null;
   }
+  /* Tools whose browser version needs no server setup, so it opens first even when a server twin exists. */
+  var PREFER_LOCAL = {'PDF OCR': 1};
   function localHref(path) { return OFFLINE_ONLY ? path : '/' + path; }
   function offlineHref(it) { return OFFLINE ? OFFLINE.target(it) : null; }
 
@@ -38,9 +40,9 @@
       items.forEach(function (it) {
         var li = document.createElement('li'), label = it[0] + (it[2] ? ' (' + it[2] + ')' : '');
         var local = it[1] === 'p' ? null : offlineHref(it), remote = it[1] === 'p' ? null : serverHref(it);
-        var href = off ? local : (remote || local);
+        var preferLocal = !!local && !!PREFER_LOCAL[it[0]], href = off || preferLocal ? local : (remote || local);
         var name = href && LINKS ? document.createElement('a') : document.createElement('span');
-        if (href && LINKS) { name.href = off || !remote ? localHref(local) : remote; }
+        if (href && LINKS) { name.href = off || !remote || preferLocal ? localHref(local) : remote; }
         name.textContent = label;
         li.appendChild(name);
         var tags = document.createElement('span'); tags.className = 'tags';
@@ -48,7 +50,7 @@
         else if (off && !local) { li.className = 'needs-server'; tags.appendChild(badge('Needs the server', 's-p')); }
         else if (!local) { tags.appendChild(badge(LABEL[it[1]], 's-' + it[1])); }
         if (!off && local && remote && LINKS) {
-          var alt = document.createElement('a'); alt.href = localHref(local); alt.textContent = 'on this device'; alt.className = 'alt'; tags.appendChild(alt);
+          var alt = document.createElement('a'); alt.href = preferLocal ? remote : localHref(local); alt.textContent = preferLocal ? 'on the server' : 'on this device'; alt.className = 'alt'; tags.appendChild(alt);
         }
         if (local) { offlineCount++; }
         li.appendChild(tags); ul.appendChild(li); shown++;

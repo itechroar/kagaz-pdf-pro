@@ -54,6 +54,8 @@ window.KAGAZ_WS = (function () {
     ]],
     ['Convert', 'Move between formats', [
       pdf('ocr', 'OCR scanned PDF', 'Read text from scans and make the PDF searchable. English and Hindi.'),
+      pdf('to-word', 'PDF to Word', 'Save the text of a PDF as a Word file.'),
+      pdf('to-excel', 'PDF to Excel', 'Turn tables in a PDF into Excel sheets.'),
       pdf('to-images', 'PDF to images', 'Save each page as a JPG or PNG.'),
       pdf('extract-images', 'Extract embedded images', 'Save the pictures inside a PDF.'),
       card('photos-to-pdf', 'Photos to PDF', 'Turn photos, or a camera scan, into one PDF.', 'images.html', 2),

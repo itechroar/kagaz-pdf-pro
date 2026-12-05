@@ -91,5 +91,83 @@ window.KAGAZ_EXTRAS = (function () {
     return qpdf(['--password=' + (password || ''), '--decrypt'], bytes, 'That password is not correct, or the file is damaged.');
   }
 
-  return {ocr: ocr, protect: protect, unlock: unlock};
+  var XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''); }
+  function zip(files) {
+    var o = {};
+    Object.keys(files).forEach(function (k) { o[k] = fflate.strToU8(files[k]); });
+    return fflate.zipSync(o);
+  }
+
+  /** Rows of cells per page: text runs on one baseline, split into cells wherever the gap is wider than a word space. */
+  function pageRows(pdfBytes) {
+    return window.KagazPdfRaster.open(pdfBytes).then(function (doc) {
+      var pages = [], chain = Promise.resolve();
+      for (var n = 1; n <= doc.numPages; n++) {
+        (function (num) {
+          chain = chain.then(function () { return doc.getPage(num); }).then(function (page) { return page.getTextContent(); }).then(function (content) {
+            var items = content.items.filter(function (i) { return i.str.trim(); }).map(function (i) { return {s: i.str, x: i.transform[4], y: i.transform[5], w: i.width, h: Math.abs(i.transform[3]) || 10}; });
+            items.sort(function (a, b) { return b.y - a.y || a.x - b.x; });
+            var rows = [];
+            items.forEach(function (it) {
+              var row = rows[rows.length - 1];
+              if (!row || Math.abs(row.y - it.y) > Math.max(2, it.h * 0.4)) { row = {y: it.y, cells: []}; rows.push(row); }
+              row.cells.push(it);
+            });
+            pages.push(rows.map(function (row) {
+              row.cells.sort(function (a, b) { return a.x - b.x; });
+              var cells = [];
+              row.cells.forEach(function (c) {
+                var last = cells[cells.length - 1];
+                if (last && c.x - last.end < c.h * 0.8) { last.text += (c.x - last.end > c.h * 0.15 ? ' ' : '') + c.s; last.end = c.x + c.w; } else { cells.push({text: c.s, end: c.x + c.w}); }
+              });
+              return cells.map(function (c) { return c.text; });
+            }));
+          });
+        })(n);
+      }
+      return chain.then(function () { doc.destroy(); return pages; });
+    });
+  }
+
+  /** Word file holding the text of the PDF, one paragraph per line. Layout, pictures and fonts are not kept. */
+  function toWord(pdfBytes) {
+    return pageRows(pdfBytes).then(function (pages) {
+      var body = pages.map(function (rows, i) {
+        var paras = rows.map(function (cells) { return '<w:p><w:r><w:t xml:space="preserve">' + esc(cells.join(' ')) + '</w:t></w:r></w:p>'; }).join('');
+        return paras + (i < pages.length - 1 ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' : '');
+      }).join('');
+      return zip({
+        '[Content_Types].xml': XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+        '_rels/.rels': XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+        'word/document.xml': XML + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body + '</w:body></w:document>'
+      });
+    });
+  }
+
+  function column(i) { var s = ''; for (i += 1; i > 0; i = Math.floor((i - 1) / 26)) { s = String.fromCharCode(65 + (i - 1) % 26) + s; } return s; }
+
+  /** Excel workbook with one sheet per page; each text line becomes a row and wide gaps start a new column. */
+  function toExcel(pdfBytes) {
+    return pageRows(pdfBytes).then(function (pages) {
+      var files = {};
+      var sheets = pages.map(function (rows, i) {
+        var data = rows.map(function (cells, r) {
+          return '<row r="' + (r + 1) + '">' + cells.map(function (t, c) {
+            var ref = column(c) + (r + 1), clean = t.replace(/,/g, '');
+            return /^-?\d+(\.\d+)?$/.test(clean) && !/^0\d/.test(clean) ? '<c r="' + ref + '"><v>' + clean + '</v></c>' : '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + esc(t) + '</t></is></c>';
+          }).join('') + '</row>';
+        }).join('');
+        files['xl/worksheets/sheet' + (i + 1) + '.xml'] = XML + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + data + '</sheetData></worksheet>';
+        return i + 1;
+      });
+      files['[Content_Types].xml'] = XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' + sheets.map(function (n) { return '<Override PartName="/xl/worksheets/sheet' + n + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') + '</Types>';
+      files['_rels/.rels'] = XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+      files['xl/workbook.xml'] = XML + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map(function (n) { return '<sheet name="Page ' + n + '" sheetId="' + n + '" r:id="rId' + n + '"/>'; }).join('') + '</sheets></workbook>';
+      files['xl/_rels/workbook.xml.rels'] = XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map(function (n) { return '<Relationship Id="rId' + n + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + n + '.xml"/>'; }).join('') + '</Relationships>';
+      return zip(files);
+    });
+  }
+
+  return {ocr: ocr, protect: protect, unlock: unlock, toWord: toWord, toExcel: toExcel};
 })();

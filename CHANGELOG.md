@@ -6,7 +6,8 @@ Everyone signs in, and users and administrators now have separate sites and apps
 
 **Added**
 - Browser workspace: a searchable launcher of 53 tools grouped by task, one tool per screen, with a home page, activity list and hide-tools setting.
-- In the browser, with no server: OCR for scans (English and Hindi), Protect and Unlock PDF with 256-bit AES, and Edit PDF (text, highlight, box, drawing, picture).
+- In the browser, with no server: OCR for scans (English and Hindi), Protect and Unlock PDF with 256-bit AES, Edit PDF (text, highlight, box, drawing, picture), and PDF to Word and PDF to Excel (text and tables only).
+- Docker image installs Tesseract language data for Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Urdu, so server OCR can read them. Rebuild the base image to get them.
 - Separate administrator site (default port 8081) next to the user site (8080). The user site hides every administrator address; the administrator site serves administrators only. Both share accounts and data.
 - Administrator console: live dashboard of sign-ins, sign-ups and tool use per user, users, tool and group switches, audit log, and the full user app.
 - Optional self-service sign-up (`KAGAZ_AUTH_SIGNUP_ENABLED`, on in Docker). Sign-up always creates plain users.

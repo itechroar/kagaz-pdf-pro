@@ -97,6 +97,12 @@
     {id: 'unlock', group: 'Security & privacy', title: 'Unlock PDF', fields: [{id: 'f', label: 'Protected PDF', type: 'file', accept: PDF}, {id: 'pw', label: 'Password (leave empty if it only has editing limits)', type: 'password'}],
       note: 'Removes the password and the limits. Use it only on files you are allowed to open.',
       run: function (v, h) { return h.bytes(v.f).then(function (b) { return window.KAGAZ_EXTRAS.unlock(b, v.pw); }).then(function (b) { return {files: [{name: h.stem(v.f) + '_unlocked.pdf', bytes: b}]}; }); }},
+    {id: 'to-word', group: 'View & check', title: 'PDF to Word (text)', fields: [{id: 'f', label: 'PDF file', type: 'file', accept: PDF}],
+      note: 'Keeps the text, one paragraph per line, and starts a new page where the PDF does. Pictures, fonts and layout are not kept. A scan has no text: run OCR first.',
+      run: function (v, h) { return h.bytes(v.f).then(function (b) { return window.KAGAZ_EXTRAS.toWord(b); }).then(function (b) { return {files: [{name: h.stem(v.f) + '.docx', bytes: b}]}; }); }},
+    {id: 'to-excel', group: 'View & check', title: 'PDF to Excel (tables)', fields: [{id: 'f', label: 'PDF file', type: 'file', accept: PDF}],
+      note: 'Makes one sheet per page. Each line becomes a row and wide gaps start a new column, so tables come out as cells. Check the result.',
+      run: function (v, h) { return h.bytes(v.f).then(function (b) { return window.KAGAZ_EXTRAS.toExcel(b); }).then(function (b) { return {files: [{name: h.stem(v.f) + '.xlsx', bytes: b}]}; }); }},
     {id: 'copy-text', group: 'View & check', title: 'Copy text from PDF', fields: [{id: 'f', label: 'PDF file', type: 'file', accept: PDF}, {id: 'pages', label: 'Pages', type: 'text', value: 'all'}],
       run: function (v, h) { return h.bytes(v.f).then(function (b) { return R.textOf(b).then(function (pages) { var pick = T.parseRanges(v.pages, pages.length); var text = pick.map(function (i) { return pages[i].join('\n'); }).join('\n\n'); return {text: text || 'No text found. Scanned pages have no text; run OCR first.', files: text ? [{name: h.stem(v.f) + '.txt', bytes: new TextEncoder().encode(text)}] : []}; }); }); }}
   ];

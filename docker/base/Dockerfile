@@ -116,6 +116,10 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
       # OCR
       tesseract-ocr tesseract-ocr-eng tesseract-ocr-deu tesseract-ocr-fra \
       tesseract-ocr-por tesseract-ocr-chi-sim \
+      # Indian languages
+      tesseract-ocr-hin tesseract-ocr-ben tesseract-ocr-tam tesseract-ocr-tel \
+      tesseract-ocr-mar tesseract-ocr-guj tesseract-ocr-kan tesseract-ocr-mal \
+      tesseract-ocr-pan tesseract-ocr-urd \
       # Tesseract OSD for orientation detection
       tesseract-ocr-osd \
       # Graphics / AWT headless
